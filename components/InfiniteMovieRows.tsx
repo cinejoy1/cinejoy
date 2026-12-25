@@ -3,21 +3,13 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Movie, slugify, TMDB_API_KEY } from "@/lib/tmdb";
 import { ChevronLeft, ChevronRight, Film, Tv } from "lucide-react";
-
-const TMDB_GENRES: Record<number, string> = {
-  28: "Action", 12: "Adventure", 16: "Animation", 35: "Comedy",
-  80: "Crime", 99: "Documentary", 18: "Drama", 10751: "Family",
-  14: "Fantasy", 36: "History", 27: "Horror", 10402: "Music",
-  9648: "Mystery", 10749: "Romance", 878: "Sci-Fi", 10770: "TV Movie",
-  53: "Thriller", 10752: "War", 37: "Western",
-};
-
-interface InfiniteMovieRowsProps {
-  movies?: Movie[];
-  tvShows?: Movie[];
-}
+import { catalogGet } from "@/lib/catalog-api";
+import { pickTrailer } from "@/lib/format";
+import { genreNames } from "@/lib/genres";
+import { titleHref } from "@/lib/links";
+import type { HomeRows } from "@/lib/server/home";
+import type { MediaType, Movie, Video } from "@/lib/tmdb-types";
 
 type PopupSide = "left" | "right";
 
@@ -29,52 +21,17 @@ function HoverPopup({
   side,
 }: {
   item: Movie;
-  type: string;
+  type: MediaType;
   position: { x: number; y: number; width: number };
   side: PopupSide;
 }) {
-  const title = item.title || (item as any).name || "Untitled";
+  const title = item.title;
   const rating = item.vote_average || 0;
   const year =
-    item.release_date?.split("-")[0] ||
-    (item as any).first_air_date?.split("-")[0] ||
-    "N/A";
-  const trailerKey =
-    (item as any).videos?.results?.find(
-      (video: any) =>
-        video.site === "YouTube" &&
-        (video.type === "Trailer" || video.type === "Teaser")
-    )?.key || null;
+    item.release_date?.split("-")[0] || "N/A";
   const coverPath = item.backdrop_path || item.poster_path;
   const posterPath = item.poster_path || item.backdrop_path;
-  const topGenres: string[] =
-    item.genres && item.genres.length > 0
-      ? item.genres.slice(0, 3).map((g: any) => (typeof g === "string" ? g : g.name))
-      : item.genre_ids
-          ?.slice(0, 3)
-          .map((id: number) => TMDB_GENRES[id])
-          .filter(Boolean) || [];
-  const cast =
-    (item as any).credits?.cast
-      ?.slice(0, 5)
-      .map((person: any) => person.name)
-      .join(", ") || "";
-  const director =
-    (item as any).credits?.crew?.find((person: any) =>
-      ["Director", "Creator"].includes(person.job)
-    )?.name || "";
-
-  // PERF: Show trailer iframe only after a short dwell, so rapid hover
-  // across a row never spins up multiple YouTube players.
-  const [showTrailer, setShowTrailer] = useState(false);
-  useEffect(() => {
-    if (!trailerKey) return;
-    const t = setTimeout(() => setShowTrailer(true), 500);
-    return () => {
-      clearTimeout(t);
-      setShowTrailer(false);
-    };
-  }, [trailerKey]);
+  const topGenres = genreNames(type, item.genre_ids).slice(0, 3);
 
   return (
     <div
@@ -105,17 +62,7 @@ function HoverPopup({
       />
       <div className="overflow-hidden rounded-2xl max-h-[calc(100vh-24px)]">
         <div className="relative h-40 sm:h-48 w-full bg-black">
-          {/* PERF: Only mount iframe after dwell; otherwise show the cover
-              image. Visually identical once 500ms pass. */}
-          {trailerKey && showTrailer ? (
-            <iframe
-              src={`https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&mute=1&loop=1&playlist=${trailerKey}&rel=0&controls=0&modestbranding=1&playsinline=1&disablekb=1&fs=0&iv_load_policy=3&showinfo=0`}
-              title={`${title} Trailer`}
-              className="absolute inset-0 w-full h-full border-none pointer-events-none"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-          ) : coverPath ? (
+          {coverPath && (
             <Image
               src={`https://image.tmdb.org/t/p/w780${coverPath}`}
               alt={title}
@@ -123,7 +70,7 @@ function HoverPopup({
               sizes="430px"
               className="object-cover"
             />
-          ) : null}
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0A0E14] via-black/20 to-black/10" />
         </div>
         <div className="p-4 bg-[#0A0E14]">
@@ -172,64 +119,27 @@ function HoverPopup({
               </p>
             </div>
           </div>
-          {(director || cast) && (
-            <div className="mt-4 border-t border-[#01FAFD]/30 pt-3 text-[11px] text-gray-400">
-              {director && (
-                <p className="line-clamp-1">
-                  <span className="font-bold text-white">Director:</span>{" "}
-                  {director}
-                </p>
-              )}
-              {cast && (
-                <p className="mt-1 line-clamp-1">
-                  <span className="font-bold text-white">Cast:</span> {cast}
-                </p>
-              )}
-            </div>
-          )}
         </div>
       </div>
     </div>
   );
 }
 
-// ==================== TRAILER CACHE & FETCHER ====================
-const trailerCache = new Map<number, string | null>();
-const inflightTrailers = new Map<number, Promise<string | null>>();
+// ==================== TRAILERS ====================
+const trailers = new Map<string, Promise<string | null>>();
 
-async function fetchTrailerForItem(item: Movie, type: string): Promise<string | null> {
-  const id = item.id;
-  if (trailerCache.has(id)) return trailerCache.get(id) || null;
-  if (inflightTrailers.has(id)) return inflightTrailers.get(id)!;
-
-  const promise = (async () => {
-    try {
-      const endpoint = type === "tv" ? "tv" : "movie";
-      const res = await fetch(
-        `https://api.themoviedb.org/3/${endpoint}/${id}/videos?api_key=${TMDB_API_KEY}&language=en-US`
-      );
-      if (!res.ok) {
-        trailerCache.set(id, null);
-        return null;
-      }
-      const data = await res.json();
-      const videos = data.results || [];
-      const trailer =
-        videos.find((v: any) => v.type === "Trailer" && v.site === "YouTube") ||
-        videos.find((v: any) => v.site === "YouTube");
-      const key = trailer?.key || null;
-      trailerCache.set(id, key);
-      return key;
-    } catch {
-      trailerCache.set(id, null);
+/** Each trailer is looked up once per visit. A failed lookup may be tried again. */
+function fetchTrailer(item: Movie, type: MediaType): Promise<string | null> {
+  const path = `${type}/${item.id}/videos`;
+  let trailer = trailers.get(path);
+  if (!trailer) {
+    trailer = catalogGet<{ results: Video[] }>(path).then(({ results }) => pickTrailer(results)).catch(() => {
+      trailers.delete(path);
       return null;
-    } finally {
-      inflightTrailers.delete(id);
-    }
-  })();
-
-  inflightTrailers.set(id, promise);
-  return promise;
+    });
+    trailers.set(path, trailer);
+  }
+  return trailer;
 }
 
 // ==================== PLAY BUTTON ====================
@@ -312,13 +222,12 @@ function Top10Row({
   onCardLeave,
 }: {
   items: Movie[];
-  onCardHover: (e: React.MouseEvent, item: Movie, type: string) => void;
+  onCardHover: (e: React.MouseEvent, item: Movie, type: MediaType) => void;
   onCardLeave: () => void;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const top10Items = items.slice(0, 10);
 
-  const getSlug = (item: Movie) => slugify(item.title || (item as any).name, item.id);
 
   const scroll = (direction: "left" | "right") => {
     if (!scrollRef.current) return;
@@ -362,19 +271,16 @@ function Top10Row({
           className="flex gap-3 sm:gap-4 overflow-x-auto px-4 sm:px-8 pb-4 scrollbar-hide snap-x snap-proximity scroll-smooth"
         >
           {top10Items.map((item, idx) => {
-            const title = item.title || (item as any).name || "Untitled";
+            const title = item.title;
             const year =
-              item.release_date?.split("-")[0] ||
-              (item as any).first_air_date?.split("-")[0] ||
-              "N/A";
+              item.release_date?.split("-")[0] || "N/A";
             const rating = item.vote_average || 0;
             const rank = idx + 1;
             const rankFormatted = rank.toString().padStart(2, "0");
-            const slug = getSlug(item);
 
             return (
               <Link
-                href={`/${slug}`}
+                href={titleHref(item, "movie")}
                 key={item.id}
                 className="group relative shrink-0 cursor-pointer block snap-start"
                 style={{ width: "clamp(140px, 18vw, 220px)" }}
@@ -445,9 +351,7 @@ function CoverRow({
 }: {
   title: string;
   items: Movie[];
-  type: string;
-  // Kept for API-compat but no longer used to auto-scroll.
-  animationDirection?: "left" | "right";
+  type: MediaType;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -455,7 +359,6 @@ function CoverRow({
 
   const displayItems = useMemo(() => items.slice(0, 20), [items]);
 
-  const getSlug = (item: Movie) => slugify(item.title || (item as any).name, item.id);
 
   const scroll = (direction: "left" | "right") => {
     if (!scrollRef.current) return;
@@ -474,7 +377,7 @@ function CoverRow({
 
     let cancelled = false;
     const t = setTimeout(() => {
-      fetchTrailerForItem(item, type).then((key) => {
+      fetchTrailer(item, type).then((key) => {
         if (cancelled) return;
         setTrailerKeys((prev) => ({ ...prev, [item.id]: key }));
       });
@@ -519,17 +422,13 @@ function CoverRow({
           className="flex gap-3 sm:gap-4 overflow-x-auto px-4 sm:px-8 py-4 scrollbar-hide snap-x snap-proximity scroll-smooth"
         >
           {displayItems.map((item, idx) => {
-            const titleText = item.title || (item as any).name || "Untitled";
+            const titleText = item.title;
             const year =
-              item.release_date?.split("-")[0] ||
-              (item as any).first_air_date?.split("-")[0] ||
-              "N/A";
+              item.release_date?.split("-")[0] || "N/A";
             const rating = item.vote_average || 0;
             const isMovie = type === "movie";
             const isHoveredCard = hoveredIndex === idx;
             const trailerKey = trailerKeys[item.id] || null;
-            const slug = getSlug(item);
-            const href = isMovie ? `/${slug}` : `/tv/${slug}`;
 
             return (
               <div
@@ -540,7 +439,7 @@ function CoverRow({
                 onMouseLeave={() => setHoveredIndex(null)}
               >
                 <Link
-                  href={href}
+                  href={titleHref(item, type)}
                   className="relative block rounded-2xl overflow-hidden bg-[#10151D] aspect-[16/9] transition-all duration-500 ease-out"
                   style={{
                     transform: isHoveredCard ? "scale(1.1)" : "scale(1)",
@@ -603,7 +502,7 @@ function CoverRow({
                       <span>{year}</span>
                       <span>•</span>
                       <span className="truncate max-w-[200px]">
-                        {item.genre_ids?.map(id => TMDB_GENRES[id]).filter(Boolean).slice(0,2).join(", ") || "Trending"}
+                        {genreNames(type, item.genre_ids).slice(0, 2).join(", ")}
                       </span>
                     </h4>
                   </div>
@@ -627,13 +526,12 @@ function PosterRow({
 }: {
   title: string;
   items: Movie[];
-  type: string;
-  onCardHover: (e: React.MouseEvent, item: Movie, type: string) => void;
+  type: MediaType;
+  onCardHover: (e: React.MouseEvent, item: Movie, type: MediaType) => void;
   onCardLeave: () => void;
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const getSlug = (item: Movie) => slugify(item.title || (item as any).name, item.id);
 
   return (
     <div className="relative w-full py-4">
@@ -645,21 +543,18 @@ function PosterRow({
           className="flex gap-3 sm:gap-4 overflow-x-auto px-4 sm:px-8 pb-10 pt-2 scrollbar-hide snap-x snap-proximity scroll-smooth"
         >
           {items.map((item) => {
-            const slug = getSlug(item);
             const posterPath = `https://image.tmdb.org/t/p/w342${item.poster_path}`;
             const rating = item.vote_average || 0;
             const isMovie = type === "movie";
-            const displayTitle = item.title || (item as any).name || "Untitled";
+            const displayTitle = item.title;
             const year =
-              item.release_date?.split("-")[0] ||
-              (item as any).first_air_date?.split("-")[0] ||
-              "N/A";
+              item.release_date?.split("-")[0] || "N/A";
 
             if (!item.poster_path) return null;
 
             return (
               <Link
-                href={isMovie ? `/${slug}` : `/tv/${slug}`}
+                href={titleHref(item, type)}
                 key={item.id}
                 className="group/card relative block w-[130px] sm:w-40 md:w-48 aspect-[2/3] shrink-0 rounded-xl overflow-hidden transition-all duration-300 hover:scale-105 hover:z-30 cursor-pointer snap-start"
                 onMouseEnter={(e) => onCardHover(e, item, type)}
@@ -724,14 +619,11 @@ function PosterRow({
 }
 
 // ==================== MAIN COMPONENT ====================
-export function InfiniteMovieRows({
-  movies = [],
-  tvShows = [],
-}: InfiniteMovieRowsProps) {
+export function InfiniteMovieRows({ rows }: { rows: HomeRows }) {
   const [popup, setPopup] = useState<{
     show: boolean;
     item: Movie | null;
-    type: string;
+    type: MediaType;
     x: number;
     y: number;
     width: number;
@@ -750,26 +642,8 @@ export function InfiniteMovieRows({
   const popupTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const hasMovies = movies && movies.length > 0;
-  const hasTvShows = tvShows && tvShows.length > 0;
-
-  const ITEMS_PER_ROW = 20;
-
-  const trendingMovies = hasMovies ? movies.slice(0, ITEMS_PER_ROW) : [];
-  const popularMovies = hasMovies ? movies.slice(ITEMS_PER_ROW, ITEMS_PER_ROW * 2) : [];
-  const topRatedMovies = hasMovies ? movies.slice(ITEMS_PER_ROW * 2, ITEMS_PER_ROW * 3) : [];
-
-  const trendingTV = hasTvShows ? tvShows.slice(0, ITEMS_PER_ROW) : [];
-  const popularTV = hasTvShows ? tvShows.slice(ITEMS_PER_ROW, ITEMS_PER_ROW * 2) : [];
-  const topRatedTV = hasTvShows ? tvShows.slice(ITEMS_PER_ROW * 2, ITEMS_PER_ROW * 3) : [];
-
-  // Genre Rows
-  const romanceMovies = hasMovies ? movies.filter((m) => m.genre_ids?.includes(10749)).slice(0, 15) : [];
-  const actionMovies = hasMovies ? movies.filter((m) => m.genre_ids?.includes(28)).slice(0, 15) : [];
-  const comedyMovies = hasMovies ? movies.filter((m) => m.genre_ids?.includes(35)).slice(0, 15) : [];
-
   const handleCardMouseEnter = useCallback(
-    (e: React.MouseEvent, item: Movie, type: string) => {
+    (e: React.MouseEvent, item: Movie, type: MediaType) => {
       // cancel any pending hide
       if (hideTimer.current) {
         clearTimeout(hideTimer.current);
@@ -836,85 +710,57 @@ export function InfiniteMovieRows({
 
   return (
     <div className="w-full relative z-20 pb-20 overflow-hidden min-h-screen flex flex-col justify-center gap-6 md:gap-10">
-      {hasMovies && (
-        <Top10Row
-          items={trendingMovies}
-          onCardHover={handleCardMouseEnter}
-          onCardLeave={handleCardMouseLeave}
-        />
-      )}
-
-      {hasMovies && (
-        <CoverRow title="Trending Today" items={trendingMovies} type="movie" />
-      )}
-
-      {hasMovies && (
-        <PosterRow
-          title="Popular Movies"
-          items={popularMovies}
-          type="movie"
-          onCardHover={handleCardMouseEnter}
-          onCardLeave={handleCardMouseLeave}
-        />
-      )}
-
-      {hasMovies && (
-        <PosterRow
-          title="Top Rated Movies"
-          items={topRatedMovies}
-          type="movie"
-          onCardHover={handleCardMouseEnter}
-          onCardLeave={handleCardMouseLeave}
-        />
-      )}
-
-      {actionMovies.length > 0 && (
-        <PosterRow
-          title="Action & Adventure"
-          items={actionMovies}
-          type="movie"
-          onCardHover={handleCardMouseEnter}
-          onCardLeave={handleCardMouseLeave}
-        />
-      )}
-
-      {comedyMovies.length > 0 && (
-        <PosterRow
-          title="Comedy"
-          items={comedyMovies}
-          type="movie"
-          onCardHover={handleCardMouseEnter}
-          onCardLeave={handleCardMouseLeave}
-        />
-      )}
-
-      {romanceMovies.length > 0 && (
-        <PosterRow
-          title="Romance"
-          items={romanceMovies}
-          type="movie"
-          onCardHover={handleCardMouseEnter}
-          onCardLeave={handleCardMouseLeave}
-        />
-      )}
-
-      {hasTvShows && (
-        <CoverRow title="Trending TV Shows" items={trendingTV} type="tv" />
-      )}
-
-      {hasTvShows && (
-        <PosterRow
-          title="Popular TV Shows"
-          items={popularTV}
-          type="tv"
-          onCardHover={handleCardMouseEnter}
-          onCardLeave={handleCardMouseLeave}
-        />
-      )}
-
-      {hasTvShows && (
-        <CoverRow title="Top Rated TV Shows" items={topRatedTV} type="tv" />
-      )}
+      <Top10Row
+        items={rows.trending}
+        onCardHover={handleCardMouseEnter}
+        onCardLeave={handleCardMouseLeave}
+      />
+      {/* The first ten are already in the row above. */}
+      <CoverRow title="Trending Movies" items={rows.trending.slice(10)} type="movie" />
+      <PosterRow
+        title="Popular Movies"
+        items={rows.popular}
+        type="movie"
+        onCardHover={handleCardMouseEnter}
+        onCardLeave={handleCardMouseLeave}
+      />
+      <PosterRow
+        title="Top Rated Movies"
+        items={rows.topRated}
+        type="movie"
+        onCardHover={handleCardMouseEnter}
+        onCardLeave={handleCardMouseLeave}
+      />
+      <PosterRow
+        title="Action & Adventure"
+        items={rows.action}
+        type="movie"
+        onCardHover={handleCardMouseEnter}
+        onCardLeave={handleCardMouseLeave}
+      />
+      <PosterRow
+        title="Comedy"
+        items={rows.comedy}
+        type="movie"
+        onCardHover={handleCardMouseEnter}
+        onCardLeave={handleCardMouseLeave}
+      />
+      <PosterRow
+        title="Romance"
+        items={rows.romance}
+        type="movie"
+        onCardHover={handleCardMouseEnter}
+        onCardLeave={handleCardMouseLeave}
+      />
+      <CoverRow title="Trending TV Shows" items={rows.trendingTV} type="tv" />
+      <PosterRow
+        title="Popular TV Shows"
+        items={rows.popularTV}
+        type="tv"
+        onCardHover={handleCardMouseEnter}
+        onCardLeave={handleCardMouseLeave}
+      />
+      <CoverRow title="Top Rated TV Shows" items={rows.topRatedTV} type="tv" />
 
       {popup.show && popup.item && (
         <HoverPopup

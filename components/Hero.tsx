@@ -1,57 +1,22 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Play, Info, Clock, Calendar, ChevronRight, ChevronLeft, Star } from "lucide-react";
+import { Calendar, ChevronLeft, ChevronRight, Clock, Info } from "lucide-react";
+import { TrailerModal } from "@/components/TrailerModal";
+import { formatRuntime, yearOf } from "@/lib/format";
+import { titleHref } from "@/lib/links";
+import type { FeaturedMovie } from "@/lib/server/home";
 
-// Expanded types to support the deep data fetching
-export interface HeroMovie {
-  id: number;
-  title?: string;
-  name?: string;
-  backdrop_path?: string;
-  poster_path?: string;
-  overview?: string;
-  vote_average?: number;
-  vote_count?: number;
-  release_date?: string;
-  first_air_date?: string;
-  runtime?: number;
-  episode_run_time?: number[];
-  genres?: { id: number; name: string }[];
-  genre_ids?: number[];
-  media_type?: string;
-  credits?: {
-    cast?: { id: number; name: string; profile_path: string | null; character: string }[];
-  };
-}
-
-export interface HeroProps {
-  movies?: HeroMovie[];
-  heroMovie?: HeroMovie | null;
-  onOpenFilters: () => void;
-  activeFiltersCount?: number;
-}
-
-function slugFor(m: HeroMovie): string {
-  if (!m) return "/";
-  const t = (m.title || m.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  return `/${t}-${m.id}`;
-}
-
-export function Hero({ movies = [], heroMovie, onOpenFilters }: HeroProps) {
-  const slides = movies.length > 0 ? movies : heroMovie ? [heroMovie] : [];
+export function Hero({ slides }: { slides: FeaturedMovie[] }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  
-  // State to hold the deep-fetched details (runtime, cast, genres)
-  const [detailedData, setDetailedData] = useState<Record<number, any>>({});
-  const [isLoadingDetails, setIsLoadingDetails] = useState(false);
+  const [isTrailerOpen, setIsTrailerOpen] = useState(false);
 
-  // 1. Auto-Slide Timer (Every 6 seconds)
+  // Next slide every 6 seconds, except while the visitor is reading or watching.
   useEffect(() => {
-    if (slides.length <= 1 || isHovered) return;
+    if (slides.length <= 1 || isHovered || isTrailerOpen) return;
     if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const timer = setInterval(() => {
@@ -60,63 +25,15 @@ export function Hero({ movies = [], heroMovie, onOpenFilters }: HeroProps) {
     }, 6000);
 
     return () => clearInterval(timer);
-  }, [slides.length, isHovered]);
+  }, [slides.length, isHovered, isTrailerOpen]);
 
-  // 2. Deep Fetch Details (Cast, Runtime, Genres) for the current movie
-  useEffect(() => {
-    if (slides.length === 0) return;
-    const current = slides[currentIndex];
-    if (!current || detailedData[current.id]) return; // Skip if already fetched
-
-    const fetchDetails = async () => {
-      setIsLoadingDetails(true);
-      try {
-        // We use the public TMDB key for this client-side fetch
-        const type = current.media_type === "tv" || !current.title ? "tv" : "movie";
-        const res = await fetch(
-          `https://api.themoviedb.org/3/${type}/${current.id}?api_key=ab7ec4451ddd6ddd90cfa65ba80478f5&append_to_response=credits&language=en-US`
-        );
-        if (res.ok) {
-          const data = await res.json();
-          setDetailedData((prev) => ({ ...prev, [current.id]: data }));
-        }
-      } catch (err) {
-        console.error("Failed to fetch hero details", err);
-      } finally {
-        setIsLoadingDetails(false);
-      }
-    };
-
-    fetchDetails();
-  }, [currentIndex, slides, detailedData]);
-
-  if (slides.length === 0) return null;
-
-  const current = slides[currentIndex];
-  const details = detailedData[current.id] || {}; // The deep-fetched data
-  
-  const isTV = current.media_type === "tv" || !current.title;
-  const dateStr = current.release_date || current.first_air_date;
-  const year = dateStr ? new Date(dateStr).getFullYear() : "";
-  
-  // Runtime logic (handles both movies and TV shows)
-  const runtimeMins = details.runtime || (details.episode_run_time && details.episode_run_time[0]) || current.runtime;
-  const formatRuntime = (mins?: number) => {
-    if (!mins) return null;
-    const h = Math.floor(mins / 60);
-    const m = mins % 60;
-    return h > 0 ? `${h}h ${m}m` : `${m}m`;
-  };
-  const runtime = formatRuntime(runtimeMins);
-
+  if (slides.length === 0) return;
+    const { movie: current, trailerKey, cast: topCast } = slides[currentIndex];
+  const year = yearOf(current.release_date);
+  const runtime = formatRuntime(current.runtime);
   const rating = current.vote_average ? current.vote_average.toFixed(1) : "NR";
-  const ratingPercent = current.vote_average ? Math.round(current.vote_average * 10) : 0;
-  
-  // Get genres (prefer deep-fetched, fallback to basic)
-  const genres = details.genres || current.genres || [];
-  
-  // Get cast
-  const topCast = details.credits?.cast?.slice(0, 5) || current.credits?.cast?.slice(0, 5) || [];
+  const ratingPercent = Math.round((current.vote_average || 0) * 10);
+  const genres = current.genres || [];
 
   return (
     <section 
@@ -126,7 +43,7 @@ export function Hero({ movies = [], heroMovie, onOpenFilters }: HeroProps) {
     >
       
       {/* --- BACKGROUND SLIDER --- */}
-      {slides.map((slide, idx) => (
+      {slides.map(({ movie: slide }, idx) => (
         <div
           key={slide.id}
           className={`absolute inset-0 z-0 transition-opacity duration-1000 ease-in-out ${
@@ -136,7 +53,7 @@ export function Hero({ movies = [], heroMovie, onOpenFilters }: HeroProps) {
           {slide.backdrop_path && (
             <>
               <Image
-                src={`https://image.tmdb.org/t/p/original${slide.backdrop_path}`}
+                src={`https://image.tmdb.org/t/p/w1280${slide.backdrop_path}`}
                 alt=""
                 fill
                 sizes="100vw"
@@ -167,22 +84,22 @@ export function Hero({ movies = [], heroMovie, onOpenFilters }: HeroProps) {
             <div className="mb-4 flex items-center gap-3">
               <span className="flex items-center gap-1.5 rounded-full bg-[#01FAFD]/10 px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#01FAFD] ring-1 ring-[#01FAFD]/30 backdrop-blur-md">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#01FAFD] animate-pulse" />
-                FlixTor Exclusive
+                Trending Today
               </span>
               <span className="text-xs sm:text-sm font-semibold tracking-wider text-gray-300">
-                {isTV ? "TV SERIES" : "MOVIE"}
+                MOVIE
               </span>
             </div>
 
             {/* Title */}
             <h2 className="mb-5 text-5xl font-black uppercase leading-[1.05] tracking-tighter text-white drop-shadow-2xl sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.5rem]">
-              {current.title || current.name}
+              {current.title}
             </h2>
 
             {/* GENRES (Moved up below title for modern layout) */}
             <div className="mb-6 flex flex-wrap gap-2">
-              {genres.slice(0, 3).map((g: any) => (
-                <span key={g.id || g.name} className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-gray-200 backdrop-blur-sm">
+              {genres.slice(0, 3).map((g) => (
+                <span key={g.id} className="rounded-md border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-semibold text-gray-200 backdrop-blur-sm">
                   {g.name}
                 </span>
               ))}
@@ -235,26 +152,25 @@ export function Hero({ movies = [], heroMovie, onOpenFilters }: HeroProps) {
 
             {/* Overview */}
             <p className="mb-8 line-clamp-3 max-w-2xl text-sm leading-relaxed text-gray-300/90 drop-shadow-md sm:text-base">
-              {current.overview || "Watch this title now in stunning HD on FlixTor. No sign-up required, just press play and enjoy the show."}
+              {current.overview}
             </p>
 
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center gap-3 sm:gap-4">
               <Link
-                href={slugFor(current)}
+                href={titleHref(current, "movie")}
                 className="group flex items-center gap-2.5 rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black transition-all hover:scale-105 hover:bg-[#01FAFD] shadow-[0_0_25px_rgba(255,255,255,0.15)] hover:shadow-[0_0_35px_rgba(1,250,253,0.5)] md:px-8 md:py-4 md:text-base"
-              >
-                <Play className="h-5 w-5 fill-black group-hover:fill-black transition-colors" />
-                Play Now
-              </Link>
-              
-              <Link
-                href={slugFor(current)}
-                className="flex items-center gap-2.5 rounded-full bg-white/10 px-7 py-3.5 text-sm font-bold text-white backdrop-blur-md transition-all hover:bg-white/20 hover:text-[#01FAFD] ring-1 ring-white/20 md:px-8 md:py-4 md:text-base"
               >
                 <Info className="h-5 w-5" />
                 More Info
               </Link>
+              <TrailerModal
+                key={current.id}
+                trailerKey={trailerKey}
+                title={current.title}
+                onOpenChange={setIsTrailerOpen}
+                className="flex items-center gap-2.5 rounded-full bg-white/10 px-7 py-3.5 text-sm font-bold text-white backdrop-blur-md transition-all hover:bg-white/20 hover:text-[#01FAFD] ring-1 ring-white/20 md:px-8 md:py-4 md:text-base"
+              />
             </div>
           </div>
 
@@ -263,7 +179,7 @@ export function Hero({ movies = [], heroMovie, onOpenFilters }: HeroProps) {
             <div className="hidden lg:flex flex-col gap-4 rounded-2xl bg-black/30 p-5 backdrop-blur-md ring-1 ring-white/5">
               <p className="text-xs font-bold uppercase tracking-widest text-gray-400">Starring</p>
               <div className="flex items-center gap-4">
-                {topCast.map((actor: any) => (
+                {topCast.map((actor) => (
                   <div key={actor.id} className="group/actor flex flex-col items-center gap-2">
                     <div className="relative h-16 w-16 overflow-hidden rounded-full border-2 border-white/10 transition-colors group-hover/actor:border-[#01FAFD]">
                       {actor.profile_path ? (
@@ -309,12 +225,14 @@ export function Hero({ movies = [], heroMovie, onOpenFilters }: HeroProps) {
           <div className="flex gap-2">
             <button 
               onClick={() => setCurrentIndex((p) => (p - 1 + slides.length) % slides.length)}
+              aria-label="Previous slide"
               className="flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition hover:bg-[#01FAFD] hover:text-black ring-1 ring-white/10"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
             <button 
               onClick={() => setCurrentIndex((p) => (p + 1) % slides.length)}
+              aria-label="Next slide"
               className="flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition hover:bg-[#01FAFD] hover:text-black ring-1 ring-white/10"
             >
               <ChevronRight className="h-5 w-5" />
@@ -328,5 +246,3 @@ export function Hero({ movies = [], heroMovie, onOpenFilters }: HeroProps) {
     </section>
   );
 }
-
-export default Hero;

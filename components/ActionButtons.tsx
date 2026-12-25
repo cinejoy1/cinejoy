@@ -1,75 +1,56 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Movie } from "@/lib/tmdb";
+import { useEffect, useMemo, useState } from "react";
 import { Heart, BookmarkPlus, Share2, Check } from "lucide-react";
+import { addRecent, isSaved, setSaved, toSavedTitle } from "@/lib/saved-titles";
+import type { MediaType, Movie, TVShow } from "@/lib/tmdb-types";
 
-export function ActionButtons({ movie }: { movie: Movie }) {
+const STORAGE_FAILED = "Your browser did not allow saving this. Private mode or full storage can cause it.";
+
+export function ActionButtons({ item, type }: { item: Movie | TVShow; type: MediaType }) {
+  const title = useMemo(() => toSavedTitle(item, type), [item, type]);
   const [isCopied, setIsCopied] = useState(false);
   const [isFavorite, setIsFavorite] = useState(false);
   const [isWatchlisted, setIsWatchlisted] = useState(false);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    const loadState = () => {
-      const favs = JSON.parse(localStorage.getItem("wtw_favorites") || "[]");
-      const watchlist = JSON.parse(localStorage.getItem("wtw_watchlist") || "[]");
-
-      setIsFavorite(favs.some((m: Movie) => m.id === movie.id));
-      setIsWatchlisted(watchlist.some((m: Movie) => m.id === movie.id));
-
-      const recent = JSON.parse(localStorage.getItem("wtw_recent") || "[]");
-      const filteredRecent = recent.filter((m: Movie) => m.id !== movie.id);
-      filteredRecent.unshift(movie);
-      localStorage.setItem(
-        "wtw_recent",
-        JSON.stringify(filteredRecent.slice(0, 20)),
-      );
-    };
-
-    loadState();
-  }, [movie]);
+    if (!title) return;
+    setIsFavorite(isSaved("favorites", title));
+    setIsWatchlisted(isSaved("watchlist", title));
+    addRecent(title);
+  }, [title]);
 
   const toggleFavorite = () => {
-    const favs = JSON.parse(localStorage.getItem("wtw_favorites") || "[]");
-    if (isFavorite) {
-      localStorage.setItem(
-        "wtw_favorites",
-        JSON.stringify(favs.filter((m: Movie) => m.id !== movie.id)),
-      );
-      setIsFavorite(false);
-    } else {
-      localStorage.setItem("wtw_favorites", JSON.stringify([...favs, movie]));
-      setIsFavorite(true);
-    }
+    if (!title) return;
+    const saved = setSaved("favorites", title, !isFavorite);
+    if (saved) setIsFavorite(!isFavorite);
+    setNotice(saved ? "" : STORAGE_FAILED);
   };
 
   const toggleWatchlist = () => {
-    const watchlist = JSON.parse(localStorage.getItem("wtw_watchlist") || "[]");
-    if (isWatchlisted) {
-      localStorage.setItem(
-        "wtw_watchlist",
-        JSON.stringify(watchlist.filter((m: Movie) => m.id !== movie.id)),
-      );
-      setIsWatchlisted(false);
-    } else {
-      localStorage.setItem(
-        "wtw_watchlist",
-        JSON.stringify([...watchlist, movie]),
-      );
-      setIsWatchlisted(true);
-    }
+    if (!title) return;
+    const saved = setSaved("watchlist", title, !isWatchlisted);
+    if (saved) setIsWatchlisted(!isWatchlisted);
+    setNotice(saved ? "" : STORAGE_FAILED);
   };
 
-  const copyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setNotice("");
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000);
+    } catch {
+      setNotice("The link could not be copied. Please copy it from the address bar.");
+    }
   };
 
   return (
     <div className="flex flex-wrap items-center gap-4">
       <button
         onClick={toggleWatchlist}
+        aria-pressed={isWatchlisted}
         className={`flex items-center gap-2 px-6 py-3 rounded-full font-bold uppercase tracking-wider text-sm transition-all shadow-xl
           ${
             isWatchlisted
@@ -88,7 +69,8 @@ export function ActionButtons({ movie }: { movie: Movie }) {
             ? "border-[#01FAFD]/60 text-[#01FAFD] shadow-[0_0_20px_rgba(1,250,253,0.3)]"
             : "border-white/10 text-white hover:bg-[#01FAFD]/10 hover:border-[#01FAFD]/50 hover:shadow-[0_0_20px_rgba(1,250,253,0.3)]"
         }`}
-        aria-label="Add to Favorites"
+        aria-pressed={isFavorite}
+        aria-label={isFavorite ? "Remove from Favorites" : "Add to Favorites"}
       >
         <Heart
           className="w-5 h-5"
@@ -99,7 +81,7 @@ export function ActionButtons({ movie }: { movie: Movie }) {
       <button
         onClick={copyLink}
         className="w-12 h-12 rounded-full flex items-center justify-center bg-[#10151D] border border-white/10 text-gray-400 hover:text-[#01FAFD] hover:border-[#01FAFD]/50 transition-all"
-        aria-label="Copy Link"
+        aria-label={isCopied ? "Link copied" : "Copy Link"}
       >
         {isCopied ? (
           <Check className="w-5 h-5 text-green-500" />
@@ -107,6 +89,12 @@ export function ActionButtons({ movie }: { movie: Movie }) {
           <Share2 className="w-5 h-5" />
         )}
       </button>
+
+      {notice && (
+        <p role="status" className="basis-full text-sm text-gray-300">
+          {notice}
+        </p>
+      )}
     </div>
   );
 }

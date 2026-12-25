@@ -1,11 +1,25 @@
-import { defineConfig } from "eslint/config";
-import next from "eslint-config-next";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import path from 'node:path';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { FlatCompat } from '@eslint/eslintrc';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const require = createRequire(import.meta.url);
 
-export default defineConfig([{
-    extends: [...next],
-}]);
+const compat = new FlatCompat({
+  baseDirectory: path.dirname(fileURLToPath(import.meta.url)),
+  // pnpm keeps the plugins next to eslint-config-next, not in the project root.
+  resolvePluginsRelativeTo: path.dirname(require.resolve('eslint-config-next')),
+});
+
+const config = [
+  { ignores: ['.next/**', 'node_modules/**', 'next-env.d.ts'] },
+  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  {
+    rules: {
+      // Existing code uses `any` widely. Reported, but not a build blocker.
+      '@typescript-eslint/no-explicit-any': 'warn',
+    },
+  },
+];
+
+export default config;

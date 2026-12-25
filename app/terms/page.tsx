@@ -1,17 +1,12 @@
-import { Metadata } from 'next';
-import { Scale, ShieldCheck, HelpCircle, Terminal, AlertCircle, Ban, Radio, FileCheck } from 'lucide-react';
+import { Scale, ShieldCheck, Terminal, AlertCircle, Ban, Radio, FileCheck } from 'lucide-react';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata: Metadata = {
-  title: 'Terms of Service | FlixTor',
-  description: 'The operating rules of our cinematic sanctuary. Respect the art, respect the platform, and protect the community.',
-  robots: {
-    index: false,
-    follow: true,
-  },
-  alternates: {
-    canonical: 'https://flixtor.plus/terms',
-  },
-};
+export const metadata = pageMetadata({
+  title: 'Terms of Service',
+  description: 'The rules for using FlixTor, where its movie and TV data comes from, and what we do not guarantee.',
+  path: '/terms',
+  index: false,
+});
 
 export default function TermsPage() {
   const sprocketHoles = Array.from({ length: 40 });
@@ -92,17 +87,17 @@ export default function TermsPage() {
             </h1>
             
             <p className="text-gray-400 font-mono text-xs tracking-wider uppercase">
-              Operational Code Cycle: 2025 // Active Framework
-            </p>
+                    Last updated: December 25, 2026
+                  </p>
           </div>
 
           <div className="space-y-6 text-gray-300 font-normal text-sm sm:text-base leading-relaxed tracking-wide">
             <p>
-              By accessing <span className="text-white font-medium">FlixTor</span>, you enter a mutual alliance to respect the pure, unfiltered spirit of art and exploration. This isn&apos;t a corporate trap designed to strip your user rights—it is a functional operating manual to ensure our interface remains stable, clean, and uncorrupted.
-            </p>
+                    By using <span className="text-white font-medium">FlixTor</span>, you agree to the terms on this page. If you do not agree with them, please do not use the site.
+                  </p>
             <p>
-              Stepping inside this environment means you explicitly acknowledge and agree to respect the following foundational protocols.
-            </p>
+                    FlixTor is a guide to movies and TV shows. It has no user accounts, and it is free to use.
+                  </p>
           </div>
 
           <div className="space-y-16">
@@ -115,10 +110,10 @@ export default function TermsPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold uppercase text-white tracking-wide mb-3 group-hover:text-[#01FAFD] transition-colors">
-                    01. Creative Workspace License
+                    01. Using the Site
                   </h2>
                   <p className="text-gray-400 text-sm leading-relaxed">
-                    FlixTor grants you a non-exclusive, immediate personal access pathway to curate lists, explore film meta-structures, and organize your media pools. You agree not to map, harvest, or extract data arrays from our site architecture via malicious automated bots, scraper frameworks, or heavy stress vectors.
+                    You may use FlixTor for personal, non-commercial purposes. Please do not copy the site&apos;s data in bulk, or use bots, scrapers or other automated tools that put a heavy load on it.
                   </p>
                 </div>
               </div>
@@ -132,13 +127,13 @@ export default function TermsPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold uppercase text-white tracking-wide mb-3 group-hover:text-[#01FAFD] transition-colors">
-                    02. Sanctuary Integrity & Conduct
+                    02. Fair Use of Forms and Search
                   </h2>
                   <p className="text-gray-400 text-sm leading-relaxed mb-3">
-                    As a curator, you are entirely responsible for protecting your credentials and the reviews, ratings, and logs you anchor to your profile. 
+                    Your watchlist, favorites and history are stored in your own browser. You are responsible for that device and for the messages you send us.
                   </p>
                   <p className="text-gray-500 text-xs italic border-l border-white/10 pl-3">
-                    Any user attempting to inject destructive code arrays, exploit search input queries, distribute spam loops, or mock up abusive material within community modules will face an immediate, permanent terminal ban.
+                    Do not use the contact form or search to send spam, abusive material or harmful code. We may block access for anyone who does.
                   </p>
                 </div>
               </div>
@@ -152,10 +147,10 @@ export default function TermsPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold uppercase text-white tracking-wide mb-3 group-hover:text-[#01FAFD] transition-colors">
-                    03. External Data Credits (TMDB)
+                    03. Movie Data and Other Websites
                   </h2>
                   <p className="text-gray-400 text-sm leading-relaxed">
-                    FlixTor functions as a high-fidelity rendering pipeline. Our catalogs are generated seamlessly via metadata sets provided directly by The Movie Database (TMDB). We do not officially claim ownership of copyrighted promotional banners, film logs, or cast poster graphics rendered through their open API streams.
+                    This product uses the TMDB API but is not endorsed or certified by TMDB. Titles, descriptions, posters, ratings and reviews come from The Movie Database, and we do not claim ownership of them. Some pages link to other websites, including play.flixtor.plus. These terms cover flixtor.plus only.
                   </p>
                 </div>
               </div>
@@ -169,10 +164,10 @@ export default function TermsPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold uppercase text-white tracking-wide mb-3 group-hover:text-[#01FAFD] transition-colors">
-                    04. Refusal of Warranties
+                    04. No Warranties
                   </h2>
                   <p className="text-gray-400 text-sm leading-relaxed">
-                    This platform is maintained and served &quot;as is&quot; and &quot;as available,&quot; completely clear of commercial performance tracking or guaranteed continuous operating uptimes. We hold no liability for structural modifications, database adjustments, or accidental disruptions to your synchronized libraries.
+                    The site is provided &quot;as is&quot; and &quot;as available&quot;. Information can be incomplete, out of date or wrong, and the site can be unavailable at times. Lists saved in your browser can be lost, for example when you clear its data.
                   </p>
                 </div>
               </div>
@@ -185,8 +180,8 @@ export default function TermsPage() {
             <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#01FAFD]/40 to-transparent" />
             <FileCheck className="w-5 h-5 text-[#01FAFD] mx-auto mb-3" />
             <p className="text-xs text-gray-400 leading-relaxed max-w-md mx-auto">
-              We reserve the right to upgrade these core protocols to maintain alignment with updated security standards. Continued utilization of <span className="text-white font-medium">flixtor.plus</span> establishes full consent to this pact.
-            </p>
+                    We may change these terms. The date at the top shows the latest version, and it applies when you continue to use <span className="text-white font-medium">flixtor.plus</span>.
+                  </p>
           </div>
 
           {/* OUTRO */}

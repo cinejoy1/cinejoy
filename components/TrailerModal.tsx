@@ -3,14 +3,21 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Play, X } from "lucide-react";
-import { Video } from "@/lib/tmdb";
 
-export function TrailerModal({ videos }: { videos: Video[] }) {
+interface Props {
+  trailerKey: string | null;
+  title: string;
+  className: string;
+  /** Lets a slideshow pause while the trailer is open. */
+  onOpenChange?: (open: boolean) => void;
+}
+
+export function TrailerModal({ trailerKey, title, className, onOpenChange }: Props) {
   const [isOpen, setIsOpen] = useState(false);
 
-  const trailer =
-    videos.find((v) => v.type === "Trailer" && v.site === "YouTube") ||
-    videos.find((v) => v.site === "YouTube");
+  useEffect(() => {
+    onOpenChange?.(isOpen);
+  }, [isOpen, onOpenChange]);
 
   // Lock body scroll while modal is open
   useEffect(() => {
@@ -37,14 +44,14 @@ export function TrailerModal({ videos }: { videos: Video[] }) {
     return () => document.removeEventListener('keydown', handleEsc);
   }, [isOpen]);
 
-  if (!trailer) return null;
+  if (!trailerKey) return null;
 
   return (
     <>
       {/* Watch Trailer Button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="flex items-center gap-2 px-6 py-3 rounded-full font-bold uppercase tracking-wider text-sm transition-all shadow-xl bg-[#01FAFD] text-[#06080C] hover:bg-[#3FF9FB] border border-[#01FAFD] hover:border-[#3FF9FB] group shrink-0 shadow-[#01FAFD]/20"
+        className={className}
       >
         <Play className="w-5 h-5 fill-current" />
         Watch Trailer
@@ -79,8 +86,8 @@ export function TrailerModal({ videos }: { videos: Video[] }) {
 
               {/* Video Player */}
               <iframe
-                src={`https://www.youtube.com/embed/${trailer.key}?autoplay=1&rel=0&showinfo=0&modestbranding=1`}
-                title={trailer.name}
+                src={`https://www.youtube-nocookie.com/embed/${trailerKey}?autoplay=1&rel=0&showinfo=0&modestbranding=1`}
+                title={`${title} trailer`}
                 className="w-full h-full border-none absolute inset-0 bg-black"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen

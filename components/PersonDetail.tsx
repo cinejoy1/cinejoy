@@ -1,25 +1,23 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { fetchPersonDetails, fetchPersonMovies, fetchPersonTVShows } from "@/lib/tmdb";
 import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { useParams, usePathname } from "next/navigation";
+import { formatDate as formatDay } from "@/lib/format";
+import { slugify, titleHref } from "@/lib/links";
+import { PERSON_ROLES, roleOf, type PersonRole } from "@/lib/person-roles";
+import type { Credit, PersonDetails } from "@/lib/server/people";
 
-// ========== INTERFACE ==========
 interface PersonDetailProps {
-  role?: 'actor' | 'director' | 'producer' | 'writer' | 'sound' | 'camera' | 'editor' | 'all';
+  person: PersonDetails;
+  movies: Credit[];
+  shows: Credit[];
+  role: PersonRole;
 }
 
-// Helpers
-function formatDate(dateString: string | null): string {
-  if (!dateString) return "Unknown";
-  return new Date(dateString).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+function formatDate(value: string | null): string {
+  return formatDay(value, "long") || "Unknown";
 }
 
 function calculateAge(birthday: string, deathday: string | null): number | null {
@@ -35,7 +33,8 @@ function calculateAge(birthday: string, deathday: string | null): number | null 
 function GenderIcon({ gender }: { gender: number }) {
   if (gender === 1) return <span className="text-pink-400">♀ Female</span>;
   if (gender === 2) return <span className="text-[#01FAFD]">♂ Male</span>;
-  return <span className="text-gray-400">⚲ Non-binary</span>;
+  if (gender === 3) return <span className="text-gray-300">Non-binary</span>;
+  return null;
 }
 
 function getMediaType(item: any): 'movie' | 'tv' {
@@ -326,115 +325,20 @@ function FilterPopup({
 }
 
 // ========== MAIN COMPONENT ==========
-export default function PersonDetail({ role: propRole = 'all' }: PersonDetailProps) {
-  const params = useParams();
-  const pathname = usePathname();
-  const slug = params.slug as string;
-  const [loading, setLoading] = useState(true);
-  const [person, setPerson] = useState<any>(null);
-  const [movies, setMovies] = useState<any[]>([]);
-  const [tvShows, setTvShows] = useState<any[]>([]);
-  const [activeTab, setActiveTab] = useState<"bio" | "films">("bio");
+export default function PersonDetail({ person, movies, shows, role }: PersonDetailProps) {
+  const slug = slugify(person.name, person.id);
   const [isBioExpanded, setIsBioExpanded] = useState(false);
-  
+  const [activeTab, setActiveTab] = useState<"bio" | "films">("bio");
   const [mediaFilter, setMediaFilter] = useState<'all' | 'movie' | 'tv'>('all');
   const [genreFilter, setGenreFilter] = useState<string>('all');
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
-  const detectedRole = useMemo(() => {
-    if (propRole !== 'all') return propRole;
-    if (!pathname) return 'all';
-    
-    const path = pathname.toLowerCase();
-    if (path.includes('/actor/')) return 'actor';
-    if (path.includes('/director/')) return 'director';
-    if (path.includes('/writer/')) return 'writer';
-    if (path.includes('/producer/')) return 'producer';
-    if (path.includes('/sound/')) return 'sound';
-    if (path.includes('/camera/')) return 'camera';
-    if (path.includes('/editor/')) return 'editor';
-    
-    return 'all';
-  }, [pathname, propRole]);
-
-  useEffect(() => {
-    if (!slug) return;
-    const id = slug.split("-").pop();
-    if (!id) return;
-
-    async function loadData() {
-      setLoading(true);
-      try {
-        const [personData, moviesData, tvShowsData] = await Promise.all([
-          fetchPersonDetails(id as string),
-          fetchPersonMovies(id as string),
-          fetchPersonTVShows(id as string),
-        ]);
-        setPerson(personData);
-        setMovies(moviesData || []);
-        setTvShows(tvShowsData || []);
-      } catch (error) {
-        console.error('Error loading person data:', error);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadData();
-  }, [slug]);
-
-  const personRoles = useMemo(() => {
-    const roles = new Set<string>();
-    const hasActing = [...movies, ...tvShows].some(item => item.character && item.character.length > 0);
-    if (hasActing) roles.add('actor');
-    
-    const allJobs = [...movies, ...tvShows]
-      .filter(item => item.job)
-      .map(item => (item.job || '').toLowerCase());
-    
-    if (allJobs.some(j => j.includes('director'))) roles.add('director');
-    if (allJobs.some(j => j.includes('writer') || j.includes('screenplay') || j.includes('story'))) roles.add('writer');
-    if (allJobs.some(j => j.includes('producer'))) roles.add('producer');
-    if (allJobs.some(j => j.includes('camera') || j.includes('cinematographer') || j.includes('director of photography'))) roles.add('camera');
-    if (allJobs.some(j => j.includes('sound') || j.includes('music') || j.includes('composer'))) roles.add('sound');
-    if (allJobs.some(j => j.includes('editor') || j.includes('editing'))) roles.add('editor');
-    
-    return Array.from(roles);
-  }, [movies, tvShows]);
-
-  const allCredits = useMemo(() => {
-    let credits = [
-      ...movies.map(m => ({ ...m, media_type: 'movie' as const })),
-      ...tvShows.map(t => ({ ...t, media_type: 'tv' as const })),
-    ];
-
-    if (detectedRole !== 'all') {
-      credits = credits.filter(item => {
-        const job = (item.job || '').toLowerCase();
-        const character = item.character || '';
-        
-        switch (detectedRole) {
-          case 'actor':
-            return character.length > 0 && !item.job;
-          case 'director':
-            return job.includes('director') || job.includes('directing');
-          case 'writer':
-            return job.includes('writer') || job.includes('screenplay') || job.includes('story') || job.includes('writing');
-          case 'producer':
-            return job.includes('producer') || job.includes('production');
-          case 'sound':
-            return job.includes('sound') || job.includes('music') || job.includes('composer');
-          case 'camera':
-            return job.includes('camera') || job.includes('cinematographer') || job.includes('director of photography');
-          case 'editor':
-            return job.includes('editor') || job.includes('editing');
-          default:
-            return true;
-        }
-      });
-    }
-
-    return credits;
-  }, [movies, tvShows, detectedRole]);
+  const credits = useMemo(() => [...movies, ...shows], [movies, shows]);
+  const personRoles = useMemo(
+    () => PERSON_ROLES.filter((entry) => credits.some((credit) => roleOf(credit) === entry)),
+    [credits],
+  );
+  const allCredits = useMemo(() => credits.filter((credit) => roleOf(credit) === role), [credits, role]);
 
   const availableGenres = useMemo(() => {
     const genreSet = new Set<string>();
@@ -459,7 +363,7 @@ export default function PersonDetail({ role: propRole = 'all' }: PersonDetailPro
       });
     }
     
-    return result.sort((a, b) => {
+    return [...result].sort((a, b) => {
       const scoreA = (a.vote_average || 0) * 10 + (a.vote_count || 0) / 100;
       const scoreB = (b.vote_average || 0) * 10 + (b.vote_count || 0) / 100;
       return scoreB - scoreA;
@@ -470,14 +374,6 @@ export default function PersonDetail({ role: propRole = 'all' }: PersonDetailPro
     setGenreFilter('all');
   }, [mediaFilter]);
 
-  if (!person) {
-    return (
-      <main className="min-h-screen bg-[#06080C] flex items-center justify-center">
-        <p className="text-white">Person not found</p>
-      </main>
-    );
-  }
-
   const bioPreviewLength = 400;
   const shouldTruncate = person.biography?.length > bioPreviewLength;
   const displayBio =
@@ -485,7 +381,7 @@ export default function PersonDetail({ role: propRole = 'all' }: PersonDetailPro
       ? person.biography
       : person.biography.slice(0, bioPreviewLength) + "...";
 
-  const age = calculateAge(person.birthday, person.deathday);
+  const age = person.birthday ? calculateAge(person.birthday, person.deathday) : null;
   const movieCount = allCredits.filter(item => getMediaType(item) === 'movie').length;
   const tvCount = allCredits.filter(item => getMediaType(item) === 'tv').length;
   const hasActiveFilters = mediaFilter !== 'all' || genreFilter !== 'all';
@@ -501,17 +397,7 @@ export default function PersonDetail({ role: propRole = 'all' }: PersonDetailPro
     all: 'All'
   };
 
-  const roleRoutes: Record<string, string> = {
-    actor: 'actor',
-    director: 'director',
-    writer: 'writer',
-    producer: 'producer',
-    sound: 'sound',
-    camera: 'camera',
-    editor: 'editor',
-  };
-
-  const otherRoles = personRoles.filter(role => role !== detectedRole);
+  const otherRoles = personRoles.filter((entry) => entry !== role);
 
   return (
     <main className="min-h-screen bg-[#06080C] text-[#F3F4F6] selection:bg-[#01FAFD] selection:text-[#06080C] pb-24 px-6 md:px-16 lg:px-24">
@@ -547,7 +433,7 @@ export default function PersonDetail({ role: propRole = 'all' }: PersonDetailPro
               {person.name}
             </h1>
             <span className="inline-block px-3 py-1 bg-[#01FAFD] text-[#06080C] font-bold rounded-md font-mono tracking-widest uppercase text-xs md:text-sm">
-              {detectedRole !== 'all' ? roleLabels[detectedRole] : person.known_for_department}
+              {roleLabels[role]}
             </span>
           </div>
 
@@ -557,13 +443,13 @@ export default function PersonDetail({ role: propRole = 'all' }: PersonDetailPro
                 Also View As
               </h3>
               <div className="flex flex-wrap gap-2">
-                {otherRoles.map(role => (
+                {otherRoles.map((entry) => (
                   <Link
-                    key={role}
-                    href={`/${roleRoutes[role]}/${slug}`}
+                    key={entry}
+                    href={`/${entry}/${slug}`}
                     className="px-3 py-1.5 bg-[#10151D] border border-white/5 rounded-lg text-xs font-bold text-gray-400 hover:text-[#01FAFD] hover:border-[#01FAFD]/50 transition-all"
                   >
-                    {roleLabels[role]}
+                    {roleLabels[entry]}
                   </Link>
                 ))}
               </div>
@@ -661,13 +547,13 @@ export default function PersonDetail({ role: propRole = 'all' }: PersonDetailPro
                         </div>
                       </div>
                     )}
-                    <div className="bg-[#10151D] border border-white/5 rounded-xl p-3 flex items-start gap-3 transition-all hover:bg-[#161C26]">
+                    {person.gender > 0 && <div className="bg-[#10151D] border border-white/5 rounded-xl p-3 flex items-start gap-3 transition-all hover:bg-[#161C26]">
                       <IconGender />
                       <div>
                         <div className="text-xs text-gray-400 uppercase tracking-wider">Gender</div>
                         <div className="text-white font-medium"><GenderIcon gender={person.gender} /></div>
                       </div>
-                    </div>
+                    </div>}
                     {person.popularity && (
                       <div className="bg-[#10151D] border border-white/5 rounded-xl p-3 flex items-start gap-3 transition-all hover:bg-[#161C26] sm:col-span-2 lg:col-span-1">
                         <IconTrendingUp />
@@ -744,18 +630,17 @@ export default function PersonDetail({ role: propRole = 'all' }: PersonDetailPro
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
                     {filteredCredits.map((item) => {
                       const title = getTitle(item);
-                      const itemSlug = `${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${item.id}`;
                       const rating = item.vote_average || 0;
                       const year = getYear(item);
                       const mediaType = getMediaType(item);
                       const mediaLabel = getMediaTypeLabel(item);
-                      const href = mediaType === 'movie' ? `/${itemSlug}` : `/tv/${itemSlug}`;
-                      const character = item.character || item.role || null;
+                      const href = titleHref(item, mediaType);
+                      const character = item.character || null;
 
                       return (
                         <Link
                           href={href}
-                          key={`${item.id}-${item.job || item.character || 'cast'}`}
+                          key={`${mediaType}-${item.id}-${item.job || item.character || 'cast'}`}
                           className="group relative block w-full aspect-[2/3] rounded-xl overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-[0_10px_30px_rgba(1,250,253,0.2)] hover:ring-2 hover:ring-[#01FAFD]/50 bg-[#10151D]"
                         >
                           {item.poster_path ? (

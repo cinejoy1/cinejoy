@@ -13,7 +13,13 @@ export interface MovieList {
     id: number;
     note: string;
     type?: 'movie' | 'tv';
+    /** The film the list is based on ("Movies like ..."). Shown first and not counted. */
+    basis?: boolean;
+    /** Why TMDB does not credit the person for this title. Read by scripts/check-lists.mjs. */
+    uncredited?: string;
   }[];
+  /** TMDB id of the person the list is about. Lets the check script verify the credits. */
+  personId?: number;
   seoTitle?: string;
   seoDescription?: string;
   focusKeyword?: string;
@@ -120,6 +126,7 @@ export const movieLists: MovieList[] = [
     </div>
   `,
 
+  personId: 1612473,
   movies: [
     {
       id: 358895,
@@ -127,7 +134,7 @@ export const movieLists: MovieList[] = [
       note: `<span class="text-white font-medium">Being Charlie (2015)</span> — Co-written by Nick Reiner and directed by his father, Rob Reiner. This semi-autobiographical drama follows an 18-year-old (Nick Robinson) who leaves rehab and returns to his politician father's home in Los Angeles.`
     },
     {
-      id: 26338,
+      id: 63770,
       type: 'tv',
       note: `<span class="text-white font-medium">The Late Show with Stephen Colbert (TV Show)</span> — Nick Reiner appeared as a guest to talk about Being Charlie and the personal experiences that inspired it.`
     }
@@ -233,7 +240,7 @@ export const movieLists: MovieList[] = [
     <div class="my-10 relative w-full h-64 sm:h-80 md:h-96 rounded-xl overflow-hidden border border-[#1F2937]">
       <img
         src="/img/lists/2/sydney-sweeney-picture.webp"
-        alt="Sydney Sweeney in a collage of her best movie and TV roles - Cineby"
+        alt="Sydney Sweeney in a collage of her best movie and TV roles"
         class="w-full h-full object-cover"
         loading="lazy"
       />
@@ -248,24 +255,21 @@ export const movieLists: MovieList[] = [
     </div>
   `,
 
+  personId: 115440,
   movies: [
     { id: 85552, type: 'tv', note: `<span class="text-white font-medium">Euphoria</span> — Her breakout role as Cassie Howard, a teenager who craves validation. It earned her a 2022 Emmy nomination for supporting actress in a drama series.` },
     { id: 466272, type: 'movie', note: `<span class="text-white font-medium">Once Upon a Time in Hollywood</span> — A small role as Snake, a member of the Manson Family, in Quentin Tarantino's story of 1969 Los Angeles.` },
-    { id: 1368166, type: 'movie', note: `<span class="text-white font-medium">Anyone But You</span> — A hit romantic comedy opposite Glen Powell. Her comic timing and their chemistry made it one of the most popular rom-coms of recent years.` },
-    { id: 1072790, type: 'movie', note: `<span class="text-white font-medium">Madame Web</span> — Her first superhero film, part of Sony's Spider-Man universe, where she plays Julia Cornwall.` },
-    { id: 1041613, type: 'movie', note: `<span class="text-white font-medium">Reality</span> — She plays NSA contractor Reality Winner during her FBI questioning, in a tense film built on the real interrogation transcript.` },
-    { id: 643550, type: 'movie', note: `<span class="text-white font-medium">The Voyeurs</span> — An erotic thriller about a young couple who start spying on their neighbors, with consequences that spiral.` },
-    { id: 934456, type: 'movie', note: `<span class="text-white font-medium">Eden</span> — Ron Howard's survival thriller based on real settlers on the Galapagos Islands in the 1920s, with Sweeney in the ensemble.` },
-    { id: 70453, type: 'tv', note: `<span class="text-white font-medium">The Handmaid's Tale</span> — A guest role as Eden, a young wife in the dystopian society of Gilead.` },
-    { id: 645710, type: 'movie', note: `<span class="text-white font-medium">Under the Silver Lake</span> — A supporting part in this offbeat Los Angeles neo-noir mystery starring Andrew Garfield.` },
-    // CHECK: id 985617 is typed 'movie' but The White Lotus is a TV series. Confirm the TMDB id and type.
-    { id: 985617, type: 'movie', note: `<span class="text-white font-medium">The White Lotus</span> — Sweeney plays Olivia, a sharp-tongued college student on a luxury resort vacation, in the first season of this Emmy-winning satire. The role earned her an Emmy nomination.` },
-    { id: 69478, type: 'tv', note: `<span class="text-white font-medium">Sharp Objects</span> — A short but memorable part in HBO's dark Southern Gothic mini-series, early evidence of her screen presence.` },
-    // CHECK: Sweeney does not appear to be in The Hating Game (2021). Consider removing this entry.
-    { id: 634492, type: 'movie', note: `<span class="text-white font-medium">The Hating Game</span> — A workplace romantic comedy about two rival assistants whose rivalry turns into something else.` },
-    // CHECK: confirm Sweeney's role in Night Teeth (2021).
-    { id: 1042834, type: 'movie', note: `<span class="text-white font-medium">Night Teeth</span> — A vampire-themed action-horror film set over a single night in Los Angeles.` },
-    { id: 111803, type: 'tv', note: `<span class="text-white font-medium">Everything Sucks!</span> — An early TV role in Netflix's 1990s high-school comedy, an early sign of her potential.` }
+    { id: 1072790, type: 'movie', note: `<span class="text-white font-medium">Anyone But You</span> — A hit romantic comedy opposite Glen Powell. Her comic timing and their chemistry made it one of the most popular rom-coms of recent years.` },
+    { id: 634492, type: 'movie', note: `<span class="text-white font-medium">Madame Web</span> — Her first superhero film, part of Sony's Spider-Man universe, where she plays Julia Cornwall.` },
+    { id: 985617, type: 'movie', note: `<span class="text-white font-medium">Reality</span> — She plays NSA contractor Reality Winner during her FBI questioning, in a tense film built on the real interrogation transcript.` },
+    { id: 645710, type: 'movie', note: `<span class="text-white font-medium">The Voyeurs</span> — An erotic thriller about a young couple who start spying on their neighbors, with consequences that spiral.` },
+    { id: 1042834, type: 'movie', note: `<span class="text-white font-medium">Eden</span> — Ron Howard's survival thriller based on real settlers on the Galapagos Islands in the 1920s, with Sweeney in the ensemble.` },
+    { id: 69478, type: 'tv', note: `<span class="text-white font-medium">The Handmaid's Tale</span> — A guest role as Eden, a young wife in the dystopian society of Gilead.` },
+    { id: 396461, type: 'movie', note: `<span class="text-white font-medium">Under the Silver Lake</span> — A supporting part in this offbeat Los Angeles neo-noir mystery starring Andrew Garfield.` },
+    { id: 111803, type: 'tv', note: `<span class="text-white font-medium">The White Lotus</span> — Sweeney plays Olivia, a sharp-tongued college student on a luxury resort vacation, in the first season of this Emmy-winning satire. The role earned her an Emmy nomination.` },
+    { id: 70453, type: 'tv', note: `<span class="text-white font-medium">Sharp Objects</span> — A short but memorable part in HBO's dark Southern Gothic mini-series, early evidence of her screen presence.` },
+    { id: 669671, type: 'movie', note: `<span class="text-white font-medium">Night Teeth</span> — A vampire-themed action-horror film set over a single night in Los Angeles.` },
+    { id: 76438, type: 'tv', note: `<span class="text-white font-medium">Everything Sucks!</span> — An early TV role in Netflix's 1990s high-school comedy, an early sign of her potential.` }
   ]
 },
 
@@ -383,7 +387,7 @@ export const movieLists: MovieList[] = [
     <div class="my-10 relative w-full h-64 sm:h-80 md:h-96 rounded-xl overflow-hidden border border-[#1F2937]">
       <img
         src="/img/lists/3/leonardo-dicaprio-titanic.webp"
-        alt="Leonardo DiCaprio in a collage of his best movies - Cineby"
+        alt="Leonardo DiCaprio in a collage of his best movies"
         class="w-full h-full object-cover"
         loading="lazy"
       />
@@ -397,22 +401,20 @@ export const movieLists: MovieList[] = [
       <p class="text-sm text-gray-400">The <strong>best Leonardo DiCaprio movies</strong> are the ones where he works with a strong director on a difficult role. Start with <em>The Departed</em> or <em>Inception</em> if you want a thriller, <em>The Revenant</em> for his Oscar-winning performance, or <em>Titanic</em> for where it all began.</p>
     </div>
   `,
-
-  // CHECK: several ids below look mismatched with their titles (e.g. 769, 68718, 27205, 281957, 106646, 1997).
-  // Inception is 27205 in the other lists in this file. Verify each against TMDB before publishing.
+  personId: 6193,
   movies: [
     { id: 11324, type: 'movie', note: `<span class="text-white font-medium">Shutter Island</span> — DiCaprio plays a U.S. Marshal investigating a patient's disappearance at a remote psychiatric hospital in Martin Scorsese's psychological thriller.` },
     { id: 1054867, type: 'movie', note: `<span class="text-white font-medium">One Battle After Another</span> — Paul Thomas Anderson's action-thriller, in which DiCaprio plays a washed-up former revolutionary. A Best Picture nominee at the 2026 Oscars.` },
-    { id: 769, type: 'movie', note: `<span class="text-white font-medium">Inception</span> — Christopher Nolan's heist thriller, with DiCaprio as Dom Cobb, a thief who steals secrets by entering people's dreams.` },
-    { id: 68718, type: 'movie', note: `<span class="text-white font-medium">The Revenant</span> — The role that won him the Best Actor Oscar: frontiersman Hugh Glass, fighting to survive after being left for dead in the wilderness.` },
-    { id: 27205, type: 'movie', note: `<span class="text-white font-medium">The Wolf of Wall Street</span> — DiCaprio plays stockbroker Jordan Belfort in Scorsese's loud, darkly funny story of fraud and excess. It won him a Golden Globe.` },
-    { id: 281957, type: 'movie', note: `<span class="text-white font-medium">The Great Gatsby</span> — Baz Luhrmann's lavish adaptation of F. Scott Fitzgerald's novel, with DiCaprio as the mysterious millionaire Jay Gatsby.` },
+    { id: 27205, type: 'movie', note: `<span class="text-white font-medium">Inception</span> — Christopher Nolan's heist thriller, with DiCaprio as Dom Cobb, a thief who steals secrets by entering people's dreams.` },
+    { id: 281957, type: 'movie', note: `<span class="text-white font-medium">The Revenant</span> — The role that won him the Best Actor Oscar: frontiersman Hugh Glass, fighting to survive after being left for dead in the wilderness.` },
+    { id: 106646, type: 'movie', note: `<span class="text-white font-medium">The Wolf of Wall Street</span> — DiCaprio plays stockbroker Jordan Belfort in Scorsese's loud, darkly funny story of fraud and excess. It won him a Golden Globe.` },
+    { id: 64682, type: 'movie', note: `<span class="text-white font-medium">The Great Gatsby</span> — Baz Luhrmann's lavish adaptation of F. Scott Fitzgerald's novel, with DiCaprio as the mysterious millionaire Jay Gatsby.` },
     { id: 1422, type: 'movie', note: `<span class="text-white font-medium">The Departed</span> — DiCaprio plays an undercover cop infiltrating the Boston Irish mob in Scorsese's crime thriller, which won the Oscar for Best Picture.` },
-    { id: 106646, type: 'movie', note: `<span class="text-white font-medium">Blood Diamond</span> — DiCaprio plays a diamond smuggler in 1990s Sierra Leone, a performance that earned him an Oscar nomination.` },
+    { id: 1372, type: 'movie', note: `<span class="text-white font-medium">Blood Diamond</span> — DiCaprio plays a diamond smuggler in 1990s Sierra Leone, a performance that earned him an Oscar nomination.` },
     { id: 466420, type: 'movie', note: `<span class="text-white font-medium">Killers of the Flower Moon</span> — Scorsese's historical drama about the murders of Osage people in 1920s Oklahoma, with DiCaprio as the morally compromised Ernest Burkhart.` },
     { id: 640, type: 'movie', note: `<span class="text-white font-medium">Catch Me If You Can</span> — Steven Spielberg's lively true story of Frank Abagnale Jr., a teenage con man who forged his way through several identities.` },
     { id: 466272, type: 'movie', note: `<span class="text-white font-medium">Once Upon a Time in Hollywood</span> — DiCaprio plays Rick Dalton, a fading TV actor, in Tarantino's story of 1969 Los Angeles. It earned him an Oscar nomination and a Golden Globe.` },
-    { id: 1997, type: 'movie', note: `<span class="text-white font-medium">Titanic</span> — The film that made him a global star. As Jack Dawson, opposite Kate Winslet, he anchored one of cinema's best-known love stories.` },
+    { id: 597, type: 'movie', note: `<span class="text-white font-medium">Titanic</span> — The film that made him a global star. As Jack Dawson, opposite Kate Winslet, he anchored one of cinema's best-known love stories.` },
     { id: 646380, type: 'movie', note: `<span class="text-white font-medium">Don't Look Up</span> — Adam McKay's satire about scientists trying to warn the world about an approaching comet, with DiCaprio as an anxious astronomer.` }
   ]
 },
@@ -557,7 +559,7 @@ export const movieLists: MovieList[] = [
     <div class="my-10 relative w-full h-64 sm:h-80 md:h-96 rounded-xl overflow-hidden border border-[#1F2937]">
       <img
         src="/img/lists/4/will-ferrell-collage.webp"
-        alt="Will Ferrell in a collage of his best movies and TV roles - Cineby"
+        alt="Will Ferrell in a collage of his best movies and TV roles"
         class="w-full h-full object-cover"
         loading="lazy"
       />
@@ -571,70 +573,68 @@ export const movieLists: MovieList[] = [
       <p class="text-sm text-gray-400">The <strong>best Will Ferrell movies and TV shows</strong> are the ones built around a single, fully committed character. Begin with <em>Elf</em> for a family-friendly pick, <em>Anchorman</em> or <em>Step Brothers</em> for his absurd best, and <em>Semi-Pro</em> if you want his basketball comedy.</p>
     </div>
   `,
-
-  // CHECK: confirm the TMDB ids for Anchorman, Talladega Nights and The Other Guys, and the Arco, Drunk Parents,
-  // Tim and Eric and A Very Jonas Christmas Movie credits before publishing.
+  personId: 23659,
   movies: [
     { id: 346698, type: 'movie', note: `<span class="text-white font-medium">Barbie (2023)</span> — Ferrell plays the out-of-touch CEO of Mattel in the blockbuster comedy that became a global phenomenon.` },
     { id: 137106, type: 'movie', note: `<span class="text-white font-medium">The Lego Movie (2014)</span> — Ferrell voices the villainous President Business in this hit animated comedy.` },
     { id: 10719, type: 'movie', note: `<span class="text-white font-medium">Elf (2003)</span> — Ferrell plays Buddy, a human raised by elves who travels to New York City to find his father. A holiday classic that grossed about $220M worldwide.` },
-    { id: 13352, type: 'movie', note: `<span class="text-white font-medium">Anchorman: The Legend of Ron Burgundy (2004)</span> — Ferrell plays Ron Burgundy, a vain 1970s San Diego news anchor, in one of the most quoted comedies of its era.` },
+    { id: 8699, type: 'movie', note: `<span class="text-white font-medium">Anchorman: The Legend of Ron Burgundy (2004)</span> — Ferrell plays Ron Burgundy, a vain 1970s San Diego news anchor, in one of the most quoted comedies of its era.` },
     { id: 12133, type: 'movie', note: `<span class="text-white font-medium">Step Brothers (2008)</span> — Ferrell and John C. Reilly play two grown men who become stepbrothers and refuse to act their age. A cult favorite.` },
-    { id: 10053, type: 'movie', note: `<span class="text-white font-medium">Talladega Nights: The Ballad of Ricky Bobby (2006)</span> — Ferrell plays NASCAR driver Ricky Bobby in this sports comedy that grossed over $160M worldwide.` },
+    { id: 9718, type: 'movie', note: `<span class="text-white font-medium">Talladega Nights: The Ballad of Ricky Bobby (2006)</span> — Ferrell plays NASCAR driver Ricky Bobby in this sports comedy that grossed over $160M worldwide.` },
     { id: 38055, type: 'movie', note: `<span class="text-white font-medium">Megamind (2010)</span> — Ferrell voices the title character, a supervillain who unexpectedly becomes the hero.` },
-    { id: 37931, type: 'movie', note: `<span class="text-white font-medium">The Other Guys (2010)</span> — Ferrell and Mark Wahlberg play mismatched NYPD detectives in this buddy-cop action comedy.` },
-    { id: 274479, type: 'movie', note: `<span class="text-white font-medium">Daddy's Home (2015)</span> — Ferrell and Mark Wahlberg compete as a stepfather and a biological father in this family comedy.` },
-    { id: 11678, type: 'movie', note: `<span class="text-white font-medium">Old School (2003)</span> — Ferrell plays Frank "The Tank" Ricard in this college-fraternity comedy. The film's trio won the MTV Movie Award for Best On-Screen Team.` },
+    { id: 27581, type: 'movie', note: `<span class="text-white font-medium">The Other Guys (2010)</span> — Ferrell and Mark Wahlberg play mismatched NYPD detectives in this buddy-cop action comedy.` },
+    { id: 274167, type: 'movie', note: `<span class="text-white font-medium">Daddy's Home (2015)</span> — Ferrell and Mark Wahlberg compete as a stepfather and a biological father in this family comedy.` },
+    { id: 11635, type: 'movie', note: `<span class="text-white font-medium">Old School (2003)</span> — Ferrell plays Frank "The Tank" Ricard in this college-fraternity comedy. The film's trio won the MTV Movie Award for Best On-Screen Team.` },
     { id: 1667, type: 'tv', note: `<span class="text-white font-medium">Saturday Night Live (1995 to 2002)</span> — The show that made him famous. Ferrell was a cast member for seven years and created many of its best-known characters and sketches.` },
     { id: 9955, type: 'movie', note: `<span class="text-white font-medium">Blades of Glory (2007)</span> — Ferrell and Jon Heder play rival figure skaters who are forced to compete as a pairs team.` },
-    { id: 12600, type: 'movie', note: `<span class="text-white font-medium">Stranger Than Fiction (2006)</span> — In a more dramatic role, Ferrell plays an IRS auditor who starts hearing a narrator describe his life.` },
+    { id: 1262, type: 'movie', note: `<span class="text-white font-medium">Stranger Than Fiction (2006)</span> — In a more dramatic role, Ferrell plays an IRS auditor who starts hearing a narrator describe his life.` },
     { id: 9398, type: 'movie', note: `<span class="text-white font-medium">Zoolander (2001)</span> — Ferrell plays Mugatu, the scheming fashion designer, in this cult comedy about male models.` },
     { id: 2316, type: 'tv', note: `<span class="text-white font-medium">The Office (2011)</span> — A guest arc as Deangelo Vickers, who briefly takes over as manager of the Scranton branch.` },
     { id: 419680, type: 'movie', note: `<span class="text-white font-medium">Daddy's Home 2 (2017)</span> — Ferrell returns as the stepfather in this holiday sequel with an expanded cast.` },
     { id: 257091, type: 'movie', note: `<span class="text-white font-medium">Get Hard (2015)</span> — Ferrell plays a wealthy financier who hires a small-business owner (Kevin Hart) to prepare him for prison.` },
     { id: 77953, type: 'movie', note: `<span class="text-white font-medium">The Campaign (2012)</span> — Ferrell and Zach Galifianakis play rival candidates in this political satire.` },
-    { id: 10057, type: 'movie', note: `<span class="text-white font-medium">Semi-Pro (2008)</span> — Ferrell's main basketball movie. He plays Jackie Moon, a one-hit-wonder singer who owns and coaches an ABA team.` },
-    { id: 17813, type: 'movie', note: `<span class="text-white font-medium">Land of the Lost (2009)</span> — A sci-fi comedy based on the classic TV series, with Ferrell as a scientist who falls into a prehistoric world.` },
-    { id: 55420, type: 'movie', note: `<span class="text-white font-medium">Everything Must Go (2010)</span> — In a dramatic role, Ferrell plays a man who loses his job and home while struggling with alcoholism.` },
-    { id: 9693, type: 'movie', note: `<span class="text-white font-medium">Bewitched (2005)</span> — A comedy based on the classic TV series, with Ferrell as a vain actor cast opposite a real witch.` },
-    { id: 13787, type: 'movie', note: `<span class="text-white font-medium">Kicking & Screaming (2005)</span> — Ferrell plays an intensely competitive soccer coach in this family sports comedy directed by Jesse Dylan.` },
-    { id: 9411, type: 'movie', note: `<span class="text-white font-medium">A Night at the Roxbury (1998)</span> — A comedy based on an SNL sketch, with Ferrell and Chris Kattan as two brothers obsessed with nightclubs.` },
+    { id: 13260, type: 'movie', note: `<span class="text-white font-medium">Semi-Pro (2008)</span> — Ferrell's main basketball movie. He plays Jackie Moon, a one-hit-wonder singer who owns and coaches an ABA team.` },
+    { id: 18162, type: 'movie', note: `<span class="text-white font-medium">Land of the Lost (2009)</span> — A sci-fi comedy based on the classic TV series, with Ferrell as a scientist who falls into a prehistoric world.` },
+    { id: 45658, type: 'movie', note: `<span class="text-white font-medium">Everything Must Go (2010)</span> — In a dramatic role, Ferrell plays a man who loses his job and home while struggling with alcoholism.` },
+    { id: 9722, type: 'movie', note: `<span class="text-white font-medium">Bewitched (2005)</span> — A comedy based on the classic TV series, with Ferrell as a vain actor cast opposite a real witch.` },
+    { id: 9981, type: 'movie', note: `<span class="text-white font-medium">Kicking & Screaming (2005)</span> — Ferrell plays an intensely competitive soccer coach in this family sports comedy directed by Jesse Dylan.` },
+    { id: 9429, type: 'movie', note: `<span class="text-white font-medium">A Night at the Roxbury (1998)</span> — A comedy based on an SNL sketch, with Ferrell and Chris Kattan as two brothers obsessed with nightclubs.` },
     { id: 9899, type: 'movie', note: `<span class="text-white font-medium">The Producers (2005)</span> — Ferrell plays eccentric playwright Franz Liebkind in this film version of the Broadway musical.` },
-    { id: 84306, type: 'movie', note: `<span class="text-white font-medium">Casa de mi Padre (2012)</span> — A comedy told almost entirely in Spanish, with Ferrell as a rancher in a spoof of Mexican melodramas.` },
-    { id: 426618, type: 'movie', note: `<span class="text-white font-medium">Holmes & Watson (2018)</span> — Ferrell and John C. Reilly reunite for a comic take on Sherlock Holmes and Dr. Watson.` },
-    { id: 551812, type: 'movie', note: `<span class="text-white font-medium">Downhill (2020)</span> — Ferrell plays a husband whose choice during an avalanche strains his marriage, in this remake of the Swedish film Force Majeure.` },
-    { id: 514207, type: 'movie', note: `<span class="text-white font-medium">Eurovision Song Contest: The Story of Fire Saga (2020)</span> — Ferrell co-wrote and stars in this Netflix comedy about two Icelandic singers at Europe's big music contest.` },
-    { id: 736069, type: 'movie', note: `<span class="text-white font-medium">Spirited (2022)</span> — A musical retelling of A Christmas Carol, with Ferrell and Ryan Reynolds.` },
-    { id: 1075456, type: 'movie', note: `<span class="text-white font-medium">Quiz Lady (2023)</span> — A comedy about a game-show fan and her sister, starring Awkwafina and Sandra Oh, with Ferrell in a supporting role.` },
-    { id: 1016086, type: 'movie', note: `<span class="text-white font-medium">You're Cordially Invited (2025)</span> — A wedding comedy in which two weddings are booked at the same venue, starring Ferrell and Reese Witherspoon.` },
+    { id: 80304, type: 'movie', note: `<span class="text-white font-medium">Casa de mi Padre (2012)</span> — A comedy told almost entirely in Spanish, with Ferrell as a rancher in a spoof of Mexican melodramas.` },
+    { id: 426563, type: 'movie', note: `<span class="text-white font-medium">Holmes & Watson (2018)</span> — Ferrell and John C. Reilly reunite for a comic take on Sherlock Holmes and Dr. Watson.` },
+    { id: 560391, type: 'movie', note: `<span class="text-white font-medium">Downhill (2020)</span> — Ferrell plays a husband whose choice during an avalanche strains his marriage, in this remake of the Swedish film Force Majeure.` },
+    { id: 531454, type: 'movie', note: `<span class="text-white font-medium">Eurovision Song Contest: The Story of Fire Saga (2020)</span> — Ferrell co-wrote and stars in this Netflix comedy about two Icelandic singers at Europe's big music contest.` },
+    { id: 632856, type: 'movie', note: `<span class="text-white font-medium">Spirited (2022)</span> — A musical retelling of A Christmas Carol, with Ferrell and Ryan Reynolds.` },
+    { id: 787781, type: 'movie', note: `<span class="text-white font-medium">Quiz Lady (2023)</span> — A comedy about a game-show fan and her sister, starring Awkwafina and Sandra Oh, with Ferrell in a supporting role.` },
+    { id: 996821, type: 'movie', note: `<span class="text-white font-medium">You're Cordially Invited (2025)</span> — A wedding comedy in which two weddings are booked at the same venue, starring Ferrell and Reese Witherspoon.` },
     { id: 519182, type: 'movie', note: `<span class="text-white font-medium">Despicable Me 4 (2024)</span> — Ferrell voices the villain Maxime Le Mal in this animated sequel.` },
     { id: 912908, type: 'movie', note: `<span class="text-white font-medium">Strays (2023)</span> — Ferrell voices Reggie, a dog abandoned by his owner, in this R-rated animated comedy.` },
     { id: 280217, type: 'movie', note: `<span class="text-white font-medium">The Lego Movie 2: The Second Part (2019)</span> — Ferrell returns as President Business in the animated sequel.` },
     { id: 109443, type: 'movie', note: `<span class="text-white font-medium">Anchorman 2: The Legend Continues (2013)</span> — Ron Burgundy and his news team move to a 24-hour cable news channel.` },
     { id: 329833, type: 'movie', note: `<span class="text-white font-medium">Zoolander 2 (2016)</span> — Ferrell returns as the designer Mugatu in the sequel to the cult comedy.` },
-    { id: 11674, type: 'movie', note: `<span class="text-white font-medium">Wedding Crashers (2005)</span> — A cameo as Chazz Reinhold, a veteran wedding crasher who mentors Owen Wilson and Vince Vaughn.` },
-    { id: 11153, type: 'movie', note: `<span class="text-white font-medium">Starsky & Hutch (2004)</span> — A supporting role as Big Earl, a prison inmate, in this comic remake of the 1970s TV series.` },
-    { id: 1624, type: 'movie', note: `<span class="text-white font-medium">Jay and Silent Bob Strike Back (2001)</span> — Ferrell appears as a federal wildlife marshal in Kevin Smith's comedy.` },
-    { id: 19742, type: 'movie', note: `<span class="text-white font-medium">Drowning Mona (2000)</span> — A supporting role in this dark comedy about a small town where nearly everyone had a reason to want a woman dead.` },
-    { id: 20489, type: 'movie', note: `<span class="text-white font-medium">Superstar (1999)</span> — A supporting role in this SNL-spinoff comedy starring Molly Shannon.` },
-    { id: 18162, type: 'movie', note: `<span class="text-white font-medium">The Ladies Man (2000)</span> — A supporting role in this SNL-spinoff comedy starring Tim Meadows.` },
-    { id: 10661, type: 'movie', note: `<span class="text-white font-medium">Dick (1999)</span> — A comedy about two teenage girls who accidentally become involved in the Watergate scandal, with Ferrell in the cast.` },
-    { id: 952, type: 'movie', note: `<span class="text-white font-medium">Austin Powers: The Spy Who Shagged Me (1999)</span> — Ferrell returns as Mustafa in this hit sequel.` },
+    { id: 9522, type: 'movie', note: `<span class="text-white font-medium">Wedding Crashers (2005)</span> — A cameo as Chazz Reinhold, a veteran wedding crasher who mentors Owen Wilson and Vince Vaughn.` },
+    { id: 9384, type: 'movie', note: `<span class="text-white font-medium">Starsky & Hutch (2004)</span> — A supporting role as Big Earl, a prison inmate, in this comic remake of the 1970s TV series.` },
+    { id: 2294, type: 'movie', note: `<span class="text-white font-medium">Jay and Silent Bob Strike Back (2001)</span> — Ferrell appears as a federal wildlife marshal in Kevin Smith's comedy.` },
+    { id: 25166, type: 'movie', note: `<span class="text-white font-medium">Drowning Mona (2000)</span> — A supporting role in this dark comedy about a small town where nearly everyone had a reason to want a woman dead.` },
+    { id: 13824, type: 'movie', note: `<span class="text-white font-medium">Superstar (1999)</span> — A supporting role in this SNL-spinoff comedy starring Molly Shannon.` },
+    { id: 16888, type: 'movie', note: `<span class="text-white font-medium">The Ladies Man (2000)</span> — A supporting role in this SNL-spinoff comedy starring Tim Meadows.` },
+    { id: 16406, type: 'movie', note: `<span class="text-white font-medium">Dick (1999)</span> — A comedy about two teenage girls who accidentally become involved in the Watergate scandal, with Ferrell in the cast.` },
+    { id: 817, type: 'movie', note: `<span class="text-white font-medium">Austin Powers: The Spy Who Shagged Me (1999)</span> — Ferrell returns as Mustafa in this hit sequel.` },
     { id: 816, type: 'movie', note: `<span class="text-white font-medium">Austin Powers: International Man of Mystery (1997)</span> — Ferrell has a small role as Mustafa in the first film of the series.` },
-    { id: 14691, type: 'movie', note: `<span class="text-white font-medium">Boat Trip (2002)</span> — A comedy about two friends who end up on a gay cruise, with Ferrell in a supporting role.` },
-    { id: 19994, type: 'movie', note: `<span class="text-white font-medium">The Goods: Live Hard, Sell Hard (2009)</span> — A comedy about a crew of used-car salesmen. Ferrell was a producer and appears in the cast.` },
-    { id: 157827, type: 'movie', note: `<span class="text-white font-medium">The Internship (2013)</span> — Ferrell has a cameo in this Google-set comedy starring Owen Wilson and Vince Vaughn.` },
-    { id: 13654, type: 'movie', note: `<span class="text-white font-medium">Curious George (2006)</span> — Ferrell voices the Man in the Yellow Hat in this animated adaptation of the children's books.` },
-    { id: 18788, type: 'movie', note: `<span class="text-white font-medium">The Wendell Baker Story (2005)</span> — A comedy-drama about an ex-con who tries to start over, with Ferrell in the cast.` },
-    { id: 11382, type: 'movie', note: `<span class="text-white font-medium">Melinda and Melinda (2004)</span> — Woody Allen tells one story twice, once as a comedy and once as a tragedy, with Ferrell in the cast.` },
-    { id: 18313, type: 'movie', note: `<span class="text-white font-medium">Winter Passing (2005)</span> — An indie comedy-drama about a struggling actress, with Ferrell in a supporting role.` },
-    { id: 77816, type: 'movie', note: `<span class="text-white font-medium">Tim and Eric's Billion Dollar Movie (2012)</span> — A surreal comedy from Tim Heidecker and Eric Wareheim, with a cameo from Ferrell.` },
-    { id: 582885, type: 'movie', note: `<span class="text-white font-medium">Between Two Ferns: The Movie (2019)</span> — A feature version of Zach Galifianakis's talk-show web series, with Ferrell among the celebrity guests.` },
-    { id: 531131, type: 'movie', note: `<span class="text-white font-medium">Drunk Parents (2019)</span> — An ensemble comedy about adults behaving badly, connected to Ferrell as a producer.` },
-    { id: 419478, type: 'movie', note: `<span class="text-white font-medium">Zeroville (2019)</span> — An indie drama about a film enthusiast who becomes a Hollywood editor, with Ferrell in a small role.` },
-    { id: 1227500, type: 'movie', note: `<span class="text-white font-medium">Will & Harper (2024)</span> — A Netflix documentary that follows Ferrell and his friend Harper Steele on a cross-country road trip.` },
+    { id: 9557, type: 'movie', note: `<span class="text-white font-medium">Boat Trip (2002)</span> — A comedy about two friends who end up on a gay cruise, with Ferrell in a supporting role.` },
+    { id: 19905, type: 'movie', note: `<span class="text-white font-medium">The Goods: Live Hard, Sell Hard (2009)</span> — A comedy about a crew of used-car salesmen. Ferrell was a producer and appears in the cast.` },
+    { id: 116741, type: 'movie', note: `<span class="text-white font-medium">The Internship (2013)</span> — Ferrell has a cameo in this Google-set comedy starring Owen Wilson and Vince Vaughn.` },
+    { id: 9975, type: 'movie', note: `<span class="text-white font-medium">Curious George (2006)</span> — Ferrell voices the Man in the Yellow Hat in this animated adaptation of the children's books.` },
+    { id: 12183, type: 'movie', note: `<span class="text-white font-medium">The Wendell Baker Story (2005)</span> — A comedy-drama about an ex-con who tries to start over, with Ferrell in the cast.` },
+    { id: 9688, type: 'movie', note: `<span class="text-white font-medium">Melinda and Melinda (2004)</span> — Woody Allen tells one story twice, once as a comedy and once as a tragedy, with Ferrell in the cast.` },
+    { id: 14256, type: 'movie', note: `<span class="text-white font-medium">Winter Passing (2005)</span> — An indie comedy-drama about a struggling actress, with Ferrell in a supporting role.` },
+    { id: 79940, type: 'movie', note: `<span class="text-white font-medium">Tim and Eric's Billion Dollar Movie (2012)</span> — A surreal comedy from Tim Heidecker and Eric Wareheim, with a cameo from Ferrell.` },
+    { id: 584962, type: 'movie', note: `<span class="text-white font-medium">Between Two Ferns: The Movie (2019)</span> — A feature version of Zach Galifianakis's talk-show web series, with Ferrell among the celebrity guests.` },
+    { id: 369560, type: 'movie', note: `<span class="text-white font-medium">Drunk Parents (2019)</span> — An ensemble comedy about adults behaving badly, connected to Ferrell as a producer.` },
+    { id: 291867, type: 'movie', note: `<span class="text-white font-medium">Zeroville (2019)</span> — An indie drama about a film enthusiast who becomes a Hollywood editor, with Ferrell in a small role.` },
+    { id: 1214506, type: 'movie', note: `<span class="text-white font-medium">Will & Harper (2024)</span> — A Netflix documentary that follows Ferrell and his friend Harper Steele on a cross-country road trip.` },
     { id: 1425122, type: 'movie', note: `<span class="text-white font-medium">A Very Jonas Christmas Movie (2025)</span> — A holiday comedy featuring the Jonas Brothers, with Ferrell in the cast.` },
-    { id: 1392729, type: 'movie', note: `<span class="text-white font-medium">Arco (2025)</span> — An animated science-fiction adventure about a boy who travels through time. Ferrell is part of the English-language voice cast.` }
+    { id: 804370, type: 'movie', uncredited: "English-language voice cast. TMDB lists the original French cast.", note: `<span class="text-white font-medium">Arco (2025)</span> — An animated science-fiction adventure about a boy who travels through time. Ferrell is part of the English-language voice cast.` }
   ]
 },
 
@@ -769,7 +769,7 @@ export const movieLists: MovieList[] = [
     <div class="my-10 relative w-full h-64 sm:h-80 md:h-96 rounded-xl overflow-hidden border border-[#1F2937]">
       <img
         src="/img/lists/5/brad-pitt-collage.webp"
-        alt="Brad Pitt in a collage of his best movies and TV roles - Cineby"
+        alt="Brad Pitt in a collage of his best movies and TV roles"
         class="w-full h-full object-cover"
         loading="lazy"
       />
@@ -783,9 +783,7 @@ export const movieLists: MovieList[] = [
       <p class="text-sm text-gray-400">The <strong>best Brad Pitt movies and TV shows</strong> mix star power with risky character work. Start with <em>Fight Club</em> or <em>Se7en</em> for his darker side, <em>Once Upon a Time in Hollywood</em> for his Oscar-winning role, or <em>F1</em> for his latest big-screen turn.</p>
     </div>
   `,
-
-  // CHECK: ids 4289, 4296, 4300, 4301 are sequential and may be wrong; confirm them against TMDB.
-  // CHECK: confirm Pitt's involvement in Lego Masters, 3 Body Problem, The Jim Jefferies Show, Dave and Touch of Evil (2011).
+  personId: 287,
   movies: [
     { id: 550, type: `movie`, note: `<span class="text-white font-medium">Fight Club (1999)</span> — Pitt plays Tyler Durden, a charismatic anarchist, in David Fincher's cult classic about masculinity and consumer culture.` },
     { id: 807, type: `movie`, note: `<span class="text-white font-medium">Se7en (1995)</span> — Pitt plays Detective David Mills opposite Morgan Freeman in Fincher's grim thriller about a killer inspired by the seven deadly sins.` },
@@ -804,20 +802,20 @@ export const movieLists: MovieList[] = [
     { id: 63, type: `movie`, note: `<span class="text-white font-medium">Twelve Monkeys (1995)</span> — Pitt won a Golden Globe and earned an Oscar nomination for playing a manic patient in Terry Gilliam's time-travel thriller.` },
     { id: 1668, type: `tv`, note: `<span class="text-white font-medium">Friends</span> — Pitt guest-starred as Will Colbert, a former classmate who holds a grudge against Ross and Rachel, in "The One with the Rumor."` },
     { id: 1667, type: `tv`, note: `<span class="text-white font-medium">Saturday Night Live</span> — Pitt has appeared on the long-running sketch show as a host and guest.` },
-    { id: 4376, type: `tv`, note: `<span class="text-white font-medium">21 Jump Street</span> — An early TV guest role on the Fox series that helped launch Johnny Depp's career.` },
+    { id: 1486, type: `tv`, note: `<span class="text-white font-medium">21 Jump Street</span> — An early TV guest role on the Fox series that helped launch Johnny Depp's career.` },
     { id: 2122, type: `tv`, note: `<span class="text-white font-medium">King of the Hill</span> — Pitt voiced a guest character in an episode of Mike Judge's animated sitcom about life in Texas.` },
     { id: 69061, type: `tv`, note: `<span class="text-white font-medium">The OA</span> — Pitt's Plan B Entertainment produced this Netflix mystery about a woman who returns home after being missing for seven years.` },
     { id: 113985, type: `tv`, note: `<span class="text-white font-medium">Outer Range</span> — A Prime Video supernatural western starring Josh Brolin as a rancher who discovers a mysterious hole on his land. Plan B was a producer.` },
     { id: 108545, type: `tv`, note: `<span class="text-white font-medium">3 Body Problem</span> — Netflix's adaptation of Liu Cixin's science-fiction novel about humanity's first contact with an alien civilization.` },
     { id: 97084, type: `tv`, note: `<span class="text-white font-medium">Dave</span> — An FXX comedy series starring Lil Dicky, with a guest appearance connected to Pitt.` },
     { id: 1541, type: `movie`, note: `<span class="text-white font-medium">Thelma & Louise (1991)</span> — Pitt's breakout role as J.D., a charming hitchhiker, in Ridley Scott's road-trip drama.` },
-    { id: 4477, type: `movie`, note: `<span class="text-white font-medium">Legends of the Fall (1994)</span> — Pitt established himself as a romantic lead as Tristan Ludlow in this sweeping family epic.` },
+    { id: 4476, type: `movie`, note: `<span class="text-white font-medium">Legends of the Fall (1994)</span> — Pitt established himself as a romantic lead as Tristan Ludlow in this sweeping family epic.` },
     { id: 293, type: `movie`, note: `<span class="text-white font-medium">A River Runs Through It (1992)</span> — Pitt plays Paul Maclean, the rebellious younger brother, in Robert Redford's drama about fly-fishing and family.` },
     { id: 319, type: `movie`, note: `<span class="text-white font-medium">True Romance (1993)</span> — A memorable supporting turn as Floyd, an easygoing stoner, in Tony Scott's crime romance.` },
     { id: 228150, type: `movie`, note: `<span class="text-white font-medium">Fury (2014)</span> — Pitt plays Sergeant Don "Wardaddy" Collier, who leads a tank crew in the last weeks of World War II in Europe.` },
     { id: 4512, type: `movie`, note: `<span class="text-white font-medium">The Assassination of Jesse James by the Coward Robert Ford (2007)</span> — A haunting performance as Jesse James in this slow, poetic western about fame and obsession.` },
     { id: 1164, type: `movie`, note: `<span class="text-white font-medium">Babel (2006)</span> — Pitt plays an American tourist caught up in a tragedy in Alejandro González Iñárritu's multi-strand drama.` },
-    { id: 82693, type: `movie`, note: `<span class="text-white font-medium">The Tree of Life (2011)</span> — Pitt plays a stern father in 1950s Texas in Terrence Malick's meditative film about family and the universe.` },
+    { id: 8967, type: `movie`, note: `<span class="text-white font-medium">The Tree of Life (2011)</span> — Pitt plays a stern father in 1950s Texas in Terrence Malick's meditative film about family and the universe.` },
     { id: 4944, type: `movie`, note: `<span class="text-white font-medium">Burn After Reading (2008)</span> — Pitt plays Chad Feldheimer, a dim-witted gym employee, in the Coen Brothers' spy comedy.` },
     { id: 419704, type: `movie`, note: `<span class="text-white font-medium">Ad Astra (2019)</span> — Pitt plays astronaut Roy McBride, who travels across the solar system searching for his missing father.` },
     { id: 718930, type: `movie`, note: `<span class="text-white font-medium">Bullet Train (2022)</span> — Pitt plays Ladybug, an unlucky assassin, in David Leitch's action comedy set on a Japanese train.` },
@@ -826,35 +824,34 @@ export const movieLists: MovieList[] = [
     { id: 911430, type: `movie`, note: `<span class="text-white font-medium">F1 (2025)</span> — Pitt plays veteran driver Sonny Hayes in Joseph Kosinski's Formula 1 racing drama, a Best Picture nominee at the 2026 Oscars.` },
     { id: 297, type: `movie`, note: `<span class="text-white font-medium">Meet Joe Black (1998)</span> — Pitt plays Death, who takes human form to experience life, in this romantic fantasy.` },
     { id: 40, type: `tv`, note: `<span class="text-white font-medium">Dallas</span> — An early TV role. Pitt appeared in several episodes of the long-running soap opera about the wealthy Ewing family.` },
-    { id: 4289, type: `tv`, note: `<span class="text-white font-medium">Growing Pains</span> — An early guest role on this family sitcom starring Alan Thicke and Kirk Cameron.` },
-    { id: 4296, type: `tv`, note: `<span class="text-white font-medium">The Jim Jefferies Show</span> — Jim Jefferies' Comedy Central late-night show, which has featured guest appearances from Pitt.` },
-    { id: 4300, type: `tv`, note: `<span class="text-white font-medium">Lego Masters</span> — A reality competition in which teams of builders compete in LEGO challenges.` },
-    { id: 4301, type: `tv`, note: `<span class="text-white font-medium">The Underground Railroad</span> — Barry Jenkins' miniseries based on Colson Whitehead's Pulitzer Prize-winning novel. Plan B was among the producers.` },
-    { id: 9071, type: `movie`, note: `<span class="text-white font-medium">The Devil's Own (1997)</span> — Pitt plays an IRA member living undercover in New York with a police officer's family, opposite Harrison Ford.` },
-    { id: 9787, type: `movie`, note: `<span class="text-white font-medium">Seven Years in Tibet (1997)</span> — Pitt plays Austrian mountaineer Heinrich Harrer in this biographical drama about his time in Tibet.` },
+    { id: 54, type: `tv`, note: `<span class="text-white font-medium">Growing Pains</span> — An early guest role on this family sitcom starring Alan Thicke and Kirk Cameron.` },
+    { id: 72025, type: `tv`, note: `<span class="text-white font-medium">The Jim Jefferies Show</span> — Jim Jefferies' Comedy Central late-night show, which has featured guest appearances from Pitt.` },
+    { id: 94064, type: `tv`, uncredited: "Made by his company, Plan B Entertainment. TMDB credits the company, not Pitt.", note: `<span class="text-white font-medium">Lego Masters</span> — A reality competition in which teams of builders compete in LEGO challenges.` },
+    { id: 80039, type: `tv`, note: `<span class="text-white font-medium">The Underground Railroad</span> — Barry Jenkins' miniseries based on Colson Whitehead's Pulitzer Prize-winning novel. Plan B was among the producers.` },
+    { id: 4477, type: `movie`, note: `<span class="text-white font-medium">The Devil's Own (1997)</span> — Pitt plays an IRA member living undercover in New York with a police officer's family, opposite Harrison Ford.` },
+    { id: 978, type: `movie`, note: `<span class="text-white font-medium">Seven Years in Tibet (1997)</span> — Pitt plays Austrian mountaineer Heinrich Harrer in this biographical drama about his time in Tibet.` },
     { id: 1535, type: `movie`, note: `<span class="text-white font-medium">Spy Game (2001)</span> — Pitt plays CIA operative Tom Bishop opposite Robert Redford in this espionage thriller.` },
-    { id: 9741, type: `movie`, note: `<span class="text-white font-medium">The Mexican (2001)</span> — Pitt and Julia Roberts play a bickering couple in this road-trip romantic comedy.` },
+    { id: 6073, type: `movie`, note: `<span class="text-white font-medium">The Mexican (2001)</span> — Pitt and Julia Roberts play a bickering couple in this road-trip romantic comedy.` },
     { id: 38055, type: `movie`, note: `<span class="text-white font-medium">Megamind (2010)</span> — Pitt voices Metro Man, the city's superhero, in this animated comedy about a supervillain who becomes a hero.` },
     { id: 64689, type: `movie`, note: `<span class="text-white font-medium">Killing Them Softly (2012)</span> — Pitt plays hitman Jackie Cogan in this crime thriller about the fallout from a robbery of a mob-protected poker game.` },
     { id: 369885, type: `movie`, note: `<span class="text-white font-medium">Allied (2016)</span> — Pitt plays an intelligence officer opposite Marion Cotillard in this World War II romantic thriller.` },
     { id: 109091, type: `movie`, note: `<span class="text-white font-medium">The Counselor (2013)</span> — Pitt plays Westray, a middleman in a drug deal, in Ridley Scott's crime drama.` },
-    { id: 314365, type: `movie`, note: `<span class="text-white font-medium">By the Sea (2015)</span> — Pitt co-stars with Angelina Jolie in this intimate drama about a couple in a troubled marriage.` },
-    { id: 11527, type: `movie`, note: `<span class="text-white font-medium">Cool World (1992)</span> — Pitt plays a detective in a cartoon world in Ralph Bakshi's animated and live-action hybrid.` },
-    { id: 48171, type: `movie`, note: `<span class="text-white font-medium">Johnny Suede (1991)</span> — An early lead role as an aspiring rock musician with an oversized pompadour in this indie comedy.` },
-    { id: 12142, type: `movie`, note: `<span class="text-white font-medium">Kalifornia (1993)</span> — Pitt plays Early Grayce, a violent drifter, opposite Juliette Lewis and David Duchovny in this road thriller.` },
-    { id: 28973, type: `movie`, note: `<span class="text-white font-medium">Cutting Class (1989)</span> — An early horror role in this high-school slasher movie.` },
-    { id: 48228, type: `movie`, note: `<span class="text-white font-medium">Happy Together (1989)</span> — An early supporting role in this campus romantic comedy.` },
-    { id: 126095, type: `movie`, note: `<span class="text-white font-medium">The Dark Side of the Sun (1988)</span> — An early role as a young American seeking a cure for a rare skin condition in Yugoslavia. The film was shelved for years before its release.` },
-    { id: 52520, type: `movie`, note: `<span class="text-white font-medium">Across the Tracks (1991)</span> — Pitt plays a track star in this drama about two brothers who take very different paths.` },
-    { id: 26390, type: `movie`, note: `<span class="text-white font-medium">The Favor (1994)</span> — A romantic comedy about a woman who asks her best friend to flirt with her old boyfriend, with Pitt in the cast.` },
+    { id: 314385, type: `movie`, note: `<span class="text-white font-medium">By the Sea (2015)</span> — Pitt co-stars with Angelina Jolie in this intimate drama about a couple in a troubled marriage.` },
+    { id: 14239, type: `movie`, note: `<span class="text-white font-medium">Cool World (1992)</span> — Pitt plays a detective in a cartoon world in Ralph Bakshi's animated and live-action hybrid.` },
+    { id: 45145, type: `movie`, note: `<span class="text-white font-medium">Johnny Suede (1991)</span> — An early lead role as an aspiring rock musician with an oversized pompadour in this indie comedy.` },
+    { id: 10909, type: `movie`, note: `<span class="text-white font-medium">Kalifornia (1993)</span> — Pitt plays Early Grayce, a violent drifter, opposite Juliette Lewis and David Duchovny in this road thriller.` },
+    { id: 21799, type: `movie`, note: `<span class="text-white font-medium">Cutting Class (1989)</span> — An early horror role in this high-school slasher movie.` },
+    { id: 55059, type: `movie`, note: `<span class="text-white font-medium">Happy Together (1989)</span> — An early supporting role in this campus romantic comedy.` },
+    { id: 26642, type: `movie`, note: `<span class="text-white font-medium">The Dark Side of the Sun (1988)</span> — An early role as a young American seeking a cure for a rare skin condition in Yugoslavia. The film was shelved for years before its release.` },
+    { id: 48448, type: `movie`, note: `<span class="text-white font-medium">Across the Tracks (1991)</span> — Pitt plays a track star in this drama about two brothers who take very different paths.` },
+    { id: 50463, type: `movie`, note: `<span class="text-white font-medium">The Favor (1994)</span> — A romantic comedy about a woman who asks her best friend to flirt with her old boyfriend, with Pitt in the cast.` },
     { id: 14411, type: `movie`, note: `<span class="text-white font-medium">Sinbad: Legend of the Seven Seas (2003)</span> — Pitt voices the legendary sailor in this animated DreamWorks adventure.` },
-    { id: 760926, type: `movie`, note: `<span class="text-white font-medium">The Lost City (2022)</span> — A cameo as Jack Trainer, an adventurer, in this adventure comedy starring Sandra Bullock and Channing Tatum.` },
+    { id: 752623, type: `movie`, note: `<span class="text-white font-medium">The Lost City (2022)</span> — A cameo as Jack Trainer, an adventurer, in this adventure comedy starring Sandra Bullock and Channing Tatum.` },
     { id: 383498, type: `movie`, note: `<span class="text-white font-medium">Deadpool 2 (2018)</span> — A brief cameo as Vanisher, an invisible member of X-Force, in this superhero sequel.` },
-    { id: 453, type: `movie`, note: `<span class="text-white font-medium">Being John Malkovich (1999)</span> — A brief cameo in Spike Jonze's surreal comedy about a portal into an actor's mind.` },
-    { id: 334533, type: `movie`, note: `<span class="text-white font-medium">The Audition (2015)</span> — A short film directed by Martin Scorsese, featuring Pitt alongside Robert De Niro and Leonardo DiCaprio.` },
-    { id: 21615, type: `movie`, note: `<span class="text-white font-medium">Touch of Evil (2011)</span> — A short film that pays tribute to Orson Welles' classic noir.` },
-    { id: 60410, type: `movie`, note: `<span class="text-white font-medium">Too Young to Die? (1990)</span> — Pitt plays a drug dealer in this TV movie about a teenager facing the death penalty.` },
-    { id: 11373, type: `movie`, note: `<span class="text-white font-medium">No Way Out (1987)</span> — An early, uncredited appearance in this Kevin Costner political thriller.` }
+    { id: 492, type: `movie`, note: `<span class="text-white font-medium">Being John Malkovich (1999)</span> — A brief cameo in Spike Jonze's surreal comedy about a portal into an actor's mind.` },
+    { id: 365717, type: `movie`, note: `<span class="text-white font-medium">The Audition (2015)</span> — A short film directed by Martin Scorsese, featuring Pitt alongside Robert De Niro and Leonardo DiCaprio.` },
+    { id: 10917, type: `movie`, note: `<span class="text-white font-medium">Too Young to Die? (1990)</span> — Pitt plays a drug dealer in this TV movie about a teenager facing the death penalty.` },
+    { id: 10083, type: `movie`, uncredited: "Uncredited appearance.", note: `<span class="text-white font-medium">No Way Out (1987)</span> — An early, uncredited appearance in this Kevin Costner political thriller.` }
   ]
 },
 
@@ -956,7 +953,7 @@ export const movieLists: MovieList[] = [
     <div class="my-10 relative w-full h-64 sm:h-80 md:h-96 rounded-xl overflow-hidden border border-[#1F2937]">
       <img
         src="/img/lists/6/shutter-island-similar-movies.webp"
-        alt="Movies like Shutter Island: the best psychological thrillers - Cineby"
+        alt="Movies like Shutter Island: the best psychological thrillers"
         class="w-full h-full object-cover"
         loading="lazy"
       />
@@ -970,10 +967,8 @@ export const movieLists: MovieList[] = [
       <p class="text-sm text-gray-400">The best <strong>movies like Shutter Island</strong> reward careful viewing and leave something to debate afterward. Start with <em>Memento</em> or <em>Black Swan</em> if you want the closest match, or <em>The Truman Show</em> for a lighter take on the same fear of an unreal world.</p>
     </div>
   `,
-
-  // CHECK: Unsane has id 460885 here but 467660 in the Weapons list. Only one can be right.
   movies: [
-    { id: 11324, type: `movie`, note: `<span class="text-white font-medium">Shutter Island (2010)</span> — DiCaprio plays a U.S. Marshal investigating a psychiatric hospital in Martin Scorsese's thriller with a famous twist.` },
+    { id: 11324, type: `movie`, basis: true, note: `<span class="text-white font-medium">Shutter Island (2010)</span> — DiCaprio plays a U.S. Marshal investigating a psychiatric hospital in Martin Scorsese's thriller with a famous twist.` },
     { id: 77, type: `movie`, note: `<span class="text-white font-medium">Memento (2000)</span> — A man with short-term memory loss hunts his wife's killer in Christopher Nolan's reverse-chronology puzzle.` },
     { id: 550, type: `movie`, note: `<span class="text-white font-medium">Fight Club (1999)</span> — An insomniac office worker and a charismatic stranger start an underground fight club, in a story about identity with a major twist.` },
     { id: 4553, type: `movie`, note: `<span class="text-white font-medium">The Machinist (2004)</span> — A factory worker who has not slept in a year slides into paranoia and guilt.` },
@@ -981,11 +976,11 @@ export const movieLists: MovieList[] = [
     { id: 44214, type: `movie`, note: `<span class="text-white font-medium">Black Swan (2010)</span> — A ballerina's drive for perfection tips into obsession and a breakdown of her sense of self.` },
     { id: 300668, type: `movie`, note: `<span class="text-white font-medium">Annihilation (2018)</span> — A biologist enters a quarantined zone where nature and reality are warped in strange, unsettling ways.` },
     { id: 1359, type: `movie`, note: `<span class="text-white font-medium">American Psycho (2000)</span> — A polished Wall Street executive leads a double life, and his grip on reality becomes uncertain.` },
-    { id: 2640, type: `movie`, note: `<span class="text-white font-medium">The Game (1997)</span> — A wealthy banker is drawn into an elaborate game where he cannot tell what is real.` },
-    { id: 10775, type: `movie`, note: `<span class="text-white font-medium">Identity (2003)</span> — Strangers stranded at a remote motel start dying one by one, leading to a twist about what is really happening.` },
-    { id: 460885, type: `movie`, note: `<span class="text-white font-medium">Unsane (2018)</span> — A woman is committed to a psychiatric facility against her will, and reality and paranoia blur. Shot on an iPhone.` },
+    { id: 2649, type: `movie`, note: `<span class="text-white font-medium">The Game (1997)</span> — A wealthy banker is drawn into an elaborate game where he cannot tell what is real.` },
+    { id: 2832, type: `movie`, note: `<span class="text-white font-medium">Identity (2003)</span> — Strangers stranded at a remote motel start dying one by one, leading to a twist about what is really happening.` },
+    { id: 467660, type: `movie`, note: `<span class="text-white font-medium">Unsane (2018)</span> — A woman is committed to a psychiatric facility against her will, and reality and paranoia blur. Shot on an iPhone.` },
     { id: 570670, type: `movie`, note: `<span class="text-white font-medium">The Invisible Man (2020)</span> — A woman escapes an abusive partner, then becomes convinced she is being stalked by someone no one else can see.` },
-    { id: 22894, type: `movie`, note: `<span class="text-white font-medium">Orphan (2009)</span> — A couple adopts a young girl whose past and true identity hold disturbing secrets.` },
+    { id: 21208, type: `movie`, note: `<span class="text-white font-medium">Orphan (2009)</span> — A couple adopts a young girl whose past and true identity hold disturbing secrets.` },
     { id: 37165, type: `movie`, note: `<span class="text-white font-medium">The Truman Show (1998)</span> — A man gradually realizes that his entire life is a constructed TV show.` },
     { id: 419430, type: `movie`, note: `<span class="text-white font-medium">Get Out (2017)</span> — A young Black man visits his girlfriend's family and uncovers a disturbing secret beneath their polite surface.` },
     { id: 27205, type: `movie`, note: `<span class="text-white font-medium">Inception (2010)</span> — A thief who steals secrets from dreams takes on a job that tests his own grip on reality.` },
@@ -1098,7 +1093,7 @@ export const movieLists: MovieList[] = [
     <div class="my-10 relative w-full h-64 sm:h-80 md:h-96 rounded-xl overflow-hidden border border-[#1F2937]">
       <img
         src="/img/lists/7/movies-like-dune-epic-sci-fi.webp"
-        alt="Movies like Dune: the best epic science-fiction films - Cineby"
+        alt="Movies like Dune: the best epic science-fiction films"
         class="w-full h-full object-cover"
         loading="lazy"
       />
@@ -1114,7 +1109,7 @@ export const movieLists: MovieList[] = [
   `,
 
   movies: [
-    { id: 438631, type: `movie`, note: `<span class="text-white font-medium">Dune (2021)</span> — Timothée Chalamet plays Paul Atreides in Denis Villeneuve's adaptation of Frank Herbert's novel, a visually impressive story of political intrigue on a desert planet.` },
+    { id: 438631, type: `movie`, basis: true, note: `<span class="text-white font-medium">Dune (2021)</span> — Timothée Chalamet plays Paul Atreides in Denis Villeneuve's adaptation of Frank Herbert's novel, a visually impressive story of political intrigue on a desert planet.` },
     { id: 693134, type: `movie`, note: `<span class="text-white font-medium">Dune: Part Two (2024)</span> — Paul joins the Fremen and fights the Harkonnens in this larger and more action-heavy sequel.` },
     { id: 335984, type: `movie`, note: `<span class="text-white font-medium">Blade Runner 2049 (2017)</span> — Villeneuve's neo-noir sequel explores identity and humanity in a visually rich dystopian future.` },
     { id: 157336, type: `movie`, note: `<span class="text-white font-medium">Interstellar (2014)</span> — Christopher Nolan's space epic sends astronauts through a wormhole to find a new home for humanity, with a strong emotional core.` },
@@ -1246,7 +1241,7 @@ export const movieLists: MovieList[] = [
     <div class="my-10 relative w-full h-64 sm:h-80 md:h-96 rounded-xl overflow-hidden border border-[#1F2937]">
       <img
         src="/img/lists/8/movies-like-weapons-horror.webp"
-        alt="Movies like Weapons: the best elevated horror films - Cineby"
+        alt="Movies like Weapons: the best elevated horror films"
         class="w-full h-full object-cover"
         loading="lazy"
       />
@@ -1260,10 +1255,8 @@ export const movieLists: MovieList[] = [
       <p class="text-sm text-gray-400">The best <strong>movies like Weapons</strong> mix real emotion with real fear. Start with <em>Hereditary</em> or <em>The Babadook</em> for grief-driven horror, <em>The Black Phone</em> for a more accessible thriller, or <em>Midsommar</em> if you want horror in broad daylight.</p>
     </div>
   `,
-
-  // CHECK: Unsane has id 467660 here but 460885 in the Shutter Island list. Only one can be right.
   movies: [
-    { id: 1078605, type: `movie`, note: `<span class="text-white font-medium">Weapons (2025)</span> — Zach Cregger's supernatural horror film about seventeen children who vanish from a small town, told through interconnected chapters.` },
+    { id: 1078605, type: `movie`, basis: true, note: `<span class="text-white font-medium">Weapons (2025)</span> — Zach Cregger's supernatural horror film about seventeen children who vanish from a small town, told through interconnected chapters.` },
     { id: 493922, type: `movie`, note: `<span class="text-white font-medium">Hereditary (2018)</span> — Ari Aster's family tragedy turns into occult horror, anchored by Toni Collette's performance as a grieving mother.` },
     { id: 242224, type: `movie`, note: `<span class="text-white font-medium">The Babadook (2014)</span> — Jennifer Kent's horror film depicts grief as a monster that haunts a widowed mother and her troubled son.` },
     { id: 756999, type: `movie`, note: `<span class="text-white font-medium">The Black Phone (2021)</span> — Scott Derrickson's thriller about a kidnapped boy who receives calls from the dead on a disconnected phone.` },
@@ -1276,9 +1269,8 @@ export const movieLists: MovieList[] = [
     { id: 399057, type: `movie`, note: `<span class="text-white font-medium">The Killing of a Sacred Deer (2017)</span> — Yorgos Lanthimos' unsettling film about a surgeon whose family suffers a strange punishment for a past mistake.` },
     { id: 97370, type: `movie`, note: `<span class="text-white font-medium">Under the Skin (2013)</span> — Jonathan Glazer's hypnotic science-fiction film about an alien who preys on men in Scotland.` },
     { id: 639933, type: `movie`, note: `<span class="text-white font-medium">The Northman (2022)</span> — Robert Eggers' Viking revenge epic blends brutal history with mythic and supernatural elements.` },
-    { id: 9708, type: `movie`, note: `<span class="text-white font-medium">The Wicker Man (1973)</span> — A classic of folk horror in which a police sergeant investigates a missing girl on a remote Scottish island with pagan secrets.` },
+    { id: 16307, type: `movie`, note: `<span class="text-white font-medium">The Wicker Man (1973)</span> — A classic of folk horror in which a police sergeant investigates a missing girl on a remote Scottish island with pagan secrets.` },
     { id: 521934, type: `movie`, note: `<span class="text-white font-medium">The Witch in the Window (2018)</span> — Andy Mitton's quiet ghost story about a father and son who renovate a house with a dark presence.` },
-    // CHECK: see the note above about the two different Unsane ids.
     { id: 467660, type: `movie`, note: `<span class="text-white font-medium">Unsane (2018)</span> — Steven Soderbergh's thriller, shot on an iPhone, traps a woman in a psychiatric facility where reality and paranoia blur.` },
     { id: 430231, type: `movie`, note: `<span class="text-white font-medium">The Endless (2017)</span> — Justin Benson and Aaron Moorhead's indie horror about two brothers who return to the UFO cult they once escaped.` },
     { id: 418078, type: `movie`, note: `<span class="text-white font-medium">It Comes at Night (2017)</span> — Trey Edward Shults' post-apocalyptic thriller traps two families in a house as trust collapses.` },

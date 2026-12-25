@@ -1,220 +1,62 @@
-import { notFound } from 'next/navigation';
-import { Metadata } from 'next';
-import { articles, Article } from '@/lib/articles';
-import { movieLists } from '@/lib/lists';
-import { 
-  getGenres, 
-  fetchMoviesByGenre, 
-  fetchMovieSimilar, 
-  fetchMovieRecommendations, 
-  fetchMovieDetails,
-  searchMovieByTitle, 
-  fetchTrendingMovies,
-  Movie 
-} from '@/lib/tmdb';
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Clock, Calendar, ArrowLeft, User, Film, ArrowRight, Star } from 'lucide-react';
-import { CopyLinkButton } from '@/components/CopyLinkButton';
-import { AdsterraAd } from '@/components/AdsterraAd';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, ArrowRight, Calendar, Clock, Film, Star, User } from 'lucide-react';
 import ArticleContent from '@/components/ArticleContent';
+import { CopyLinkButton } from '@/components/CopyLinkButton';
+import JsonLd from '@/components/JsonLd';
+import { articles, type Article } from '@/lib/articles';
+import { titleHref } from '@/lib/links';
+import { movieLists } from '@/lib/lists';
+import { breadcrumbs, notFoundMetadata, pageMetadata } from '@/lib/metadata';
+import { getMovie, getTitles } from '@/lib/server/tmdb';
+import { SITE_URL } from '@/lib/site';
+import type { Movie } from '@/lib/tmdb-types';
 
-const AD_KEY_300x250 = '8162f7b8c34974f34a974b6e7ecfc56c';
-const BASE_URL = 'https://flixtor.plus';
+type Props = { params: Promise<{ slug: string }> };
 
-interface Props {
-  params: Promise<{ slug: string }>;
+export const revalidate = 86400;
+export function generateStaticParams() {
+  return [];
 }
 
-// ============================================
-// Smart Related Movies Fetcher
-// ============================================
+/** "June 28, 2026" -> "2026-06-28" */
+const isoDate = (date: string) => new Date(`${date} UTC`).toISOString().slice(0, 10);
 
-async function getSmartRelatedMovies(article: Article): Promise<Movie[]> {
-  const relatedId = article.related;
-  const resultsMap = new Map<number, Movie & { popularity: number }>();
-
-  const addMovie = (movie: Movie) => {
-    if (!movie.poster_path) return;
-    const pop = (movie.vote_count || 0) * (movie.vote_average || 0);
-    const existing = resultsMap.get(movie.id);
-    if (existing) {
-      existing.popularity = Math.max(existing.popularity, pop);
-    } else {
-      resultsMap.set(movie.id, { ...movie, popularity: pop });
-    }
-  };
-
-  if (relatedId) {
-    try {
-      const mainMovie = await fetchMovieDetails(String(relatedId));
-      if (mainMovie) {
-        addMovie(mainMovie);
-
-        const similar = await fetchMovieSimilar(String(relatedId));
-        similar.forEach(m => addMovie(m));
-
-        const recs = await fetchMovieRecommendations(String(relatedId));
-        recs.forEach(m => addMovie(m));
-
-        if (mainMovie.genre_ids && mainMovie.genre_ids.length > 0) {
-          for (const genreId of mainMovie.genre_ids.slice(0, 3)) {
-            try {
-              const genreMovies = await fetchMoviesByGenre(String(genreId), 'popularity.desc', 1);
-              genreMovies.forEach(m => addMovie(m));
-            } catch (e) { /* silent */ }
-          }
-        }
-      }
-    } catch (e) {
-      console.error(`Error fetching related movies for ID ${relatedId}:`, e);
-    }
+/** The film the article is about, then similar ones, then trending ones if too few are known. */
+async function getRelatedMovies(article: Article): Promise<Movie[]> {
+  try {
+    const main = article.related ? await getMovie(article.related) : null;
+    const related = main ? [main.item, ...main.related] : [];
+    const extra = related.length < 5 ? await getTitles('movie', 'trending/movie/week') : [];
+    const known = new Set(related.map(({ id }) => id));
+    return [...related, ...extra.filter(({ id }) => !known.has(id))].filter((movie) => movie.poster_path).slice(0, 5);
+  } catch (error) {
+    // The article itself does not depend on TMDB, so it is still shown.
+    console.error(error instanceof Error ? error.message : error);
+    return [];
   }
-
-  if (resultsMap.size < 5) {
-    for (const keyword of article.keywords.slice(0, 5)) {
-      if (resultsMap.size >= 10) break;
-      try {
-        const keywordMovie = await searchMovieByTitle(keyword);
-        if (keywordMovie && keywordMovie.id !== relatedId) {
-          addMovie(keywordMovie);
-        }
-      } catch (e) { /* silent */ }
-    }
-  }
-
-  if (resultsMap.size < 5) {
-    const titleWords = article.title.split(/\s+/).filter(w => w.length > 3);
-    for (const word of titleWords.slice(0, 3)) {
-      if (resultsMap.size >= 10) break;
-      try {
-        const found = await searchMovieByTitle(word);
-        if (found && found.id !== relatedId) {
-          addMovie(found);
-        }
-      } catch (e) { /* silent */ }
-    }
-  }
-
-  if (resultsMap.size < 3) {
-    try {
-      const trending = await fetchTrendingMovies();
-      trending.slice(0, 10).forEach(m => addMovie(m));
-    } catch (e) { /* silent */ }
-  }
-
-  const sorted = Array.from(resultsMap.values())
-    .sort((a, b) => b.popularity - a.popularity)
-    .slice(0, 12)
-    .map(({ popularity, ...movie }) => movie);
-
-  return sorted;
 }
-
-// ============================================
-// METADATA
-// ============================================
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const p = await params;
-  const article = articles.find((a) => a.slug === p.slug);
-
-  if (!article) {
-    return {
-      title: 'Article Not Found | FlixTor',
-      description: 'The requested article could not be found.',
-      robots: {
-        index: true,
-        follow: true,
-        googleBot: {
-          index: true,
-          follow: true,
-          'max-video-preview': -1,
-          'max-image-preview': 'large',
-          'max-snippet': -1,
-        },
-      },
-    };
-  }
-
-  const imageUrl = article.coverImage.startsWith('http')
-    ? article.coverImage
-    : `${BASE_URL}${article.coverImage}`;
-
-  const seoTitle = article.seoTitle || article.title;
-  const seoDescription = article.seoDescription || article.excerpt;
-
-  const metaTitle = seoTitle;
-
+  const { slug } = await params;
+  const article = articles.find((entry) => entry.slug === slug);
+  if (!article) return notFoundMetadata;
+  const title = article.seoTitle || article.title;
+  const metadata = pageMetadata({
+    title,
+    description: article.seoDescription || article.excerpt,
+    path: `/blog/${article.slug}`,
+    type: 'article',
+    image: { url: article.coverImage, alt: title },
+  });
   return {
-    metadataBase: new URL(BASE_URL),
-    title: metaTitle,
-    description: seoDescription,
-    keywords: article.keywords,
+    ...metadata,
     authors: [{ name: article.author }],
-    creator: article.author,
-    publisher: 'FlixTor',
-    category: 'entertainment',
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        'max-video-preview': -1,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
-      },
-    },
-    openGraph: {
-      title: `${seoTitle} | FlixTor`,
-      description: seoDescription,
-      url: `${BASE_URL}/blog/${article.slug}`,
-      siteName: 'FlixTor',
-      locale: 'en_US',
-      type: 'article',
-      publishedTime: article.date,
-      modifiedTime: article.date,
-      authors: [article.author],
-      tags: article.keywords,
-      images: [
-        {
-          url: imageUrl,
-          width: 1200,
-          height: 630,
-          alt: seoTitle,
-          type: 'image/webp',
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${seoTitle} | FlixTor`,
-      description: seoDescription,
-      images: [imageUrl],
-      creator: '@flixtor',
-      site: '@flixtor',
-    },
-    alternates: {
-      canonical: `${BASE_URL}/blog/${article.slug}`,
-      languages: {
-        'en-US': `${BASE_URL}/blog/${article.slug}`,
-        'x-default': `${BASE_URL}/blog/${article.slug}`,
-      },
-    },
-    applicationName: 'FlixTor',
-    referrer: 'origin-when-cross-origin',
-    formatDetection: {
-      email: false,
-      address: false,
-      telephone: false,
-    },
+    openGraph: { ...metadata.openGraph, type: 'article', publishedTime: isoDate(article.date), authors: [article.author] },
   };
 }
-
-// ============================================
-// Page Component
-// ============================================
 
 export default async function BlogPostPage({ params }: Props) {
   const p = await params;
@@ -238,81 +80,25 @@ export default async function BlogPostPage({ params }: Props) {
     )
   ).slice(0, 6);
 
-  const relatedMovies = article.showRelatedMovies !== false
-    ? await getSmartRelatedMovies(article)
-    : [];
-
-  const pageUrl = `${BASE_URL}/blog/${article.slug}`;
-  const imageUrl = article.coverImage?.startsWith('http') ? article.coverImage : `${BASE_URL}${article.coverImage || ''}`;
-
+  const relatedMovies = article.showRelatedMovies !== false ? await getRelatedMovies(article) : [];
   const seoTitle = article.seoTitle || article.title;
-  const seoDescription = article.seoDescription || article.excerpt;
-
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    '@id': pageUrl,
-    'url': pageUrl,
-    'headline': `${seoTitle} | FlixTor`,
-    'description': seoDescription,
-    'keywords': article.keywords?.join(', ') || '',
-    'author': {
-      '@type': 'Person',
-      'name': article.author,
-    },
-    'publisher': {
-      '@type': 'Organization',
-      'name': 'FlixTor',
-      'logo': {
-        '@type': 'ImageObject',
-        'url': `${BASE_URL}/img/logo.png`,
-      },
-    },
-    'image': {
-      '@type': 'ImageObject',
-      'url': imageUrl,
-      'width': 1200,
-      'height': 630,
-    },
-    'datePublished': article.date,
-    'dateModified': article.date,
-  };
-
-  const breadcrumbJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    'itemListElement': [
-      {
-        '@type': 'ListItem',
-        'position': 1,
-        'name': 'Home',
-        'item': BASE_URL,
-      },
-      {
-        '@type': 'ListItem',
-        'position': 2,
-        'name': 'Blog',
-        'item': `${BASE_URL}/blog`,
-      },
-      {
-        '@type': 'ListItem',
-        'position': 3,
-        'name': seoTitle,
-        'item': pageUrl,
-      },
-    ],
-  };
+  const path = `/blog/${article.slug}`;
 
   return (
     <div className="min-h-screen bg-[#06080C]">
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      <JsonLd data={breadcrumbs({ name: 'Blog', path: '/blog' }, { name: article.title, path })} />
+      <JsonLd
+        data={{
+          '@type': 'Article',
+          mainEntityOfPage: `${SITE_URL}${path}`,
+          headline: article.title,
+          description: article.seoDescription || article.excerpt,
+          author: { '@type': 'Person', name: article.author },
+          publisher: { '@type': 'Organization', name: 'FlixTor', logo: { '@type': 'ImageObject', url: `${SITE_URL}/img/logo.png` } },
+          image: `${SITE_URL}${article.coverImage}`,
+          datePublished: isoDate(article.date),
+        }}
       />
 
       <div className="relative w-full min-h-[60vh] md:min-h-[70vh] flex flex-col justify-end pb-16 pt-32 mb-8 md:mb-12 border-b border-white/5 overflow-hidden">
@@ -464,10 +250,10 @@ export default async function BlogPostPage({ params }: Props) {
                     </h4>
                     <div className="flex items-center gap-3 mt-1">
                       <span className="text-[10px] text-gray-400">
-                        {list.movies?.filter((m: any) => m.type === 'movie' || !m.type).length || 0} Films
+                        {list.movies.filter((m) => m.type === 'movie' || !m.type).length || 0} Films
                       </span>
                       <span className="text-[10px] text-gray-400">
-                        {list.movies?.filter((m: any) => m.type === 'tv').length || 0} TV Shows
+                        {list.movies.filter((m) => m.type === 'tv').length || 0} TV Shows
                       </span>
                     </div>
                   </div>
@@ -488,12 +274,12 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
 
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-3 md:gap-4">
-              {relatedMovies.slice(0, 5).map((movie, index) => {
+              {relatedMovies.map((movie, index) => {
                 const hideOnMobile = index > 2;
                 return (
                   <Link
                     key={movie.id}
-                    href={`/${movie.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${movie.id}`}
+                    href={titleHref(movie, 'movie')}
                     className={`group flex flex-col ${hideOnMobile ? 'hidden sm:flex' : 'flex'}`}
                   >
                     <div className="w-full aspect-[2/3] relative overflow-hidden rounded-xl border border-white/5 group-hover:border-[#01FAFD] transition-colors mb-2 bg-[#10151D]">

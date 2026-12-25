@@ -1,17 +1,13 @@
-import { Metadata } from 'next';
-import { Film, Flame, Heart, Clapperboard, Tv, Sparkles, Radio, Eye } from 'lucide-react';
+import Link from 'next/link';
+import { Flame, Heart, Clapperboard, Sparkles, Radio, Eye } from 'lucide-react';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata: Metadata = {
-  title: 'Our Story | FlixTor',
-  description: 'Built by cinema lovers for cinema lovers. The raw, unfiltered story of why we created FlixTor to rescue the true art of filmmaking from the corporate algorithms.',
-  robots: {
-    index: false,
-    follow: true,
-  },
-  alternates: {
-    canonical: 'https://flixtor.plus/about',
-  },
-};
+export const metadata = pageMetadata({
+  title: 'Our Story',
+  description: 'Why FlixTor exists: a place for people who love film to find their next movie or TV show.',
+  path: '/about',
+  index: false,
+});
 
 export default function AboutPage() {
   const sprocketHoles = Array.from({ length: 40 });
@@ -94,8 +90,8 @@ export default function AboutPage() {
             
             <div className="space-y-6 text-gray-300 font-normal text-sm sm:text-base leading-relaxed tracking-wide">
               <p>
-                Let&apos;s skip the sterile corporate definitions. We didn&apos;t build <span className="text-white font-semibold">FlixTor</span> because we detected an unexploited market gap, nor did we build it to package and trade your preferences. We built it because we are entirely, unapologetically captivated by the power of the frame.
-              </p>
+                    We didn&apos;t build <span className="text-white font-semibold">FlixTor</span> to fill a gap in a market. We built it because we are captivated by the power of the frame.
+                  </p>
               <p>
                 We live for the sharp snap of a clapperboard, the intoxicating rhythm of a flawless match-cut, the grain of authentic celluloid, and the heavy silence of a theater right before the projector throws its first beam of light across the room. For us, cinema isn&apos;t passive noise meant to kill time while you scroll through social media feeds.
               </p>
@@ -119,8 +115,8 @@ export default function AboutPage() {
             </h2>
             
             <p className="text-gray-300 font-normal text-sm sm:text-base leading-relaxed tracking-wide mb-8">
-              Modern streaming has turned discovering a great film into an exhausting chore. Corporate platforms deliberately bury breathtaking independent cinema, legendary vintage pieces, and foreign masterpieces underneath clinical, engagement-maximizing carousels designed solely to push whatever content fits their quarterly metrics. We got tired of watching the soul of cinema get strangled by analytics. FlixTor is our counter-attack—an architecture that surrenders control back to the curator.
-            </p>
+                    Finding a great film can feel like a chore. Independent cinema, older classics and foreign films are easy to miss when the same few titles are always at the front. FlixTor lets you look for yourself: by genre, year, language, theme, or the people who made the film.
+                  </p>
 
             <div className="grid grid-cols-1 gap-4">
               
@@ -133,7 +129,7 @@ export default function AboutPage() {
                     Deep Narrative Exploration
                   </h3>
                   <p className="text-xs text-gray-400 font-normal leading-relaxed">
-                    We transcend basic genre tags. Our exploration layer tracks raw creative lines, intricate screenplays, directorship roots, and cinematographic heritages to surface films based on artistic character rather than statistical traps.
+                    Go beyond genre. Follow a film to its director, writer, cinematographer, editor or composer, and see what else they worked on. Theme pages gather titles that share a subject.
                   </p>
                 </div>
               </div>
@@ -144,10 +140,10 @@ export default function AboutPage() {
                 </div>
                 <div>
                   <h3 className="text-zinc-100 font-bold uppercase text-xs tracking-wider mb-1.5 group-hover:text-[#01FAFD] transition-colors">
-                    Zero Predictive Isolation
+                    You Choose the Filters
                   </h3>
                   <p className="text-xs text-gray-400 font-normal leading-relaxed">
-                    No predictive tracking models operate behind the scenes to filter out your tastes. You manage your discovery streams deliberately, cataloging, evaluating, and controlling your personal media vaults entirely on your own terms.
+                    We do not build a profile of your taste. Movie Match only uses the answers you give it, and your watchlist, favorites and history stay in your own browser.
                   </p>
                 </div>
               </div>
@@ -166,11 +162,11 @@ export default function AboutPage() {
             
             <div className="space-y-6 text-gray-300 font-normal text-sm sm:text-base leading-relaxed tracking-wide">
               <p>
-                FlixTor is an open haven engineered exclusively for creators, film collectors, midnight directors, and anyone who fundamentally believes that magnificent stories save lives. We are dedicated to keeping your interaction with the medium pure, immediate, and inspiring.
-              </p>
+                    FlixTor is for film collectors, midnight viewers, and anyone who believes that great stories matter. Movie and TV details, posters and ratings come from The Movie Database (TMDB).
+                  </p>
               <p>
-                Our core promise is simple: we keep this space clean. No tracking cookies trading your activity, no intrusive commercial blockades interrupting your lists, and no artificial bias. Thank you for stepping outside the predictable streaming cycles with us.
-              </p>
+                    FlixTor is free to use and has no accounts. It shows advertising and uses analytics, as our <Link href="/privacy" className="text-[#01FAFD] hover:underline">Privacy Policy</Link> and <Link href="/cookies" className="text-[#01FAFD] hover:underline">Cookie Policy</Link> explain.
+                  </p>
               <p className="text-white font-medium tracking-wide">
                 Kill the lights. Turn up the sound. Let&apos;s look at the screen and fall in love with filmmaking all over again.
               </p>

@@ -1,17 +1,13 @@
-import { Metadata } from 'next';
-import { Cookie, EyeOff, ShieldCheck, ToggleLeft, HelpCircle, HardDrive, Radio, FileWarning } from 'lucide-react';
+import Link from 'next/link';
+import { Cookie, EyeOff, ShieldCheck, ToggleLeft, HardDrive, Radio } from 'lucide-react';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata: Metadata = {
-  title: 'Cookie Policy | FlixTor',
-  description: 'How we utilize ephemeral local storage. Only essential session files to protect your dark theater configuration—zero marketing trackers.',
-  robots: {
-    index: false,
-    follow: true,
-  },
-  alternates: {
-    canonical: 'https://flixtor.plus/cookies',
-  },
-};
+export const metadata = pageMetadata({
+  title: 'Cookie Policy',
+  description: 'Which cookies and browser storage FlixTor and its analytics, advertising and video services use, and how to control them.',
+  path: '/cookies',
+  index: false,
+});
 
 export default function CookiesPage() {
   const sprocketHoles = Array.from({ length: 40 });
@@ -84,24 +80,24 @@ export default function CookiesPage() {
             </div>
             
             <h1 className="text-4xl sm:text-5xl font-black tracking-tight uppercase mb-6 text-white leading-none">
-              EPHEMERAL <br />
+              COOKIES AND <br />
               <span className="bg-clip-text bg-gradient-to-r from-white via-[#01FAFD] to-[#01FAFD] drop-shadow-[0_2px_10px_rgba(1,250,253,0.2)] text-transparent">
-                LOCAL CHIPS.
+                LOCAL STORAGE.
               </span>
             </h1>
             
             <p className="text-gray-400 font-mono text-xs tracking-wider uppercase">
-              Current Storage Spec: 2025 // Pure Framework
-            </p>
+                    Last updated: December 25, 2026
+                  </p>
           </div>
 
           <div className="space-y-6 text-gray-300 font-normal text-sm sm:text-base leading-relaxed tracking-wide">
             <p>
-              Like the small physical slots that hold a film strip locked steady inside a projector gate, <span className="text-white font-medium">FlixTor</span> uses tiny data elements (cookies and local browser storage) exclusively to keep your custom configuration intact.
-            </p>
+                    <span className="text-white font-medium">FlixTor</span> saves your lists in your browser&apos;s local storage and does not set cookies of its own.
+                  </p>
             <p>
-              We do not participate in commercial cookie profiling. Here is the strict breakdown of exactly what touches your browser environment when you step into our sanctuary.
-            </p>
+                    Outside services on our pages can set cookies. This page explains what is used and how you can control it.
+                  </p>
           </div>
 
           <div className="space-y-16">
@@ -114,14 +110,18 @@ export default function CookiesPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold uppercase text-white tracking-wide mb-3 group-hover:text-[#01FAFD] transition-colors">
-                    01. Essential Projection Memory
+                    01. Saved by FlixTor
                   </h2>
                   <p className="text-gray-400 text-sm leading-relaxed mb-3">
-                    These are entirely mandatory. Without them, the application cannot preserve your context as you switch pages. They fulfill basic utility tasks:
+                    These entries are saved in your browser only:
                   </p>
                   <ul className="text-xs text-gray-500 space-y-1.5 list-disc pl-4 font-mono">
-                    <li><span className="text-gray-400">Auth Sessions:</span> Safely identifying your active account login parameters.</li>
-                    <li><span className="text-gray-400">UI Preferences:</span> Remembering your layout states and deep theme overrides.</li>
+                    <li>
+                    <strong className="text-white font-semibold">Your lists:</strong> watchlist, favorites and viewing history.
+                  </li>
+                    <li>
+                    <strong className="text-white font-semibold">Movie Match:</strong> the movies you skipped. Their numbers are sent with each request, so that they are not suggested again.
+                  </li>
                   </ul>
                 </div>
               </div>
@@ -135,10 +135,10 @@ export default function CookiesPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold uppercase text-white tracking-wide mb-3 group-hover:text-[#01FAFD] transition-colors">
-                    02. Zero Marketing Intrusion
+                    02. Used by Outside Services
                   </h2>
                   <p className="text-gray-400 text-sm leading-relaxed">
-                    We completely reject third-party behavioral cookies, affiliate cross-site tracking pixels, and behavioral retargeting arrays. No marketing engines will spy on what titles you review or search files you activate on FlixTor to serve you targeted ad traps across the web.
+                    Google Analytics and Google Tag Manager use cookies to measure visits. The Adsterra advertising network and its partners can use cookies or similar storage to show and measure ads, which can include tracking across websites. YouTube can store data in your browser when a trailer loads or plays.
                   </p>
                 </div>
               </div>
@@ -152,13 +152,13 @@ export default function CookiesPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold uppercase text-white tracking-wide mb-3 group-hover:text-[#01FAFD] transition-colors">
-                    03. Absolute User Jurisdiction
+                    03. Your Choices
                   </h2>
                   <p className="text-gray-400 text-sm leading-relaxed">
-                    You hold ultimate veto power over your hardware browser configuration. You can easily clear, modify, or block all cookie injections at any point directly via your native browser preference panel. 
+                    You can block or delete cookies and site data in your browser settings. FlixTor works without the cookies of outside services.
                   </p>
                   <p className="text-gray-500 text-xs italic border-l border-white/10 pl-3 mt-3">
-                    Note: Purging essential session tokens will cause the system to drop your active secure connection, requiring a manual login re-verification during your next visit.
+                    Deleting the data for this site also deletes your watchlist, favorites and history. They cannot be restored.
                   </p>
                 </div>
               </div>
@@ -171,8 +171,8 @@ export default function CookiesPage() {
             <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#01FAFD]/40 to-transparent" />
             <ShieldCheck className="w-5 h-5 text-[#01FAFD] mx-auto mb-3" />
             <p className="text-xs text-gray-400 leading-relaxed max-w-md mx-auto">
-              Our file interactions remain entirely unlinked from tracking syndicates. We do not use cookies to sell your taste; we use them to build your <span className="text-white font-medium">ultimate workspace.</span>
-            </p>
+                    The privacy policies of Google, YouTube and Adsterra describe how they use this information. See also our <Link href="/privacy" className="text-[#01FAFD] hover:underline">Privacy Policy</Link>.
+                  </p>
           </div>
 
           {/* OUTRO */}
@@ -183,7 +183,7 @@ export default function CookiesPage() {
               <span>[ CELLULOID STEADY ]</span>
             </div>
             <p className="text-2xl font-black text-white uppercase tracking-tighter drop-shadow-[0_4px_12px_rgba(255,255,255,0.05)]">
-              CLEAN DATA, INSIDE THE FRAME.
+              YOUR BROWSER, YOUR CHOICE.
             </p>
           </div>
 

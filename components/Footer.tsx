@@ -3,14 +3,15 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
+import { copyText } from '@/lib/clipboard';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
-  const [showToast, setShowToast] = useState(false);
+  const [toast, setToast] = useState('');
 
-  const handleShare = (platform: string) => {
+  const handleShare = async (platform: string) => {
     const url = encodeURIComponent(window.location.href);
-    const title = encodeURIComponent(document.title || 'FlixTor - Free Movie & TV Streaming');
+    const title = encodeURIComponent(document.title || 'FlixTor');
 
     let shareUrl = '';
 
@@ -22,9 +23,12 @@ export function Footer() {
         shareUrl = `https://twitter.com/intent/tweet?url=${url}&text=${title}`;
         break;
       case 'instagram':
-        navigator.clipboard.writeText(window.location.href);
-        setShowToast(true);
-        setTimeout(() => setShowToast(false), 2000);
+        setToast(
+          (await copyText(window.location.href))
+            ? 'Link copied to clipboard! Share it on Instagram.'
+            : 'The link could not be copied. Copy it from the address bar.',
+        );
+        setTimeout(() => setToast(''), 3000);
         return;
       case 'telegram':
         shareUrl = `https://t.me/share/url?url=${url}&text=${title}`;
@@ -62,12 +66,13 @@ export function Footer() {
                   src="/img/header-logo.png"
                   alt="FlixTor Logo"
                   fill
+                  sizes="144px"
                   className="object-contain object-center lg:object-left drop-shadow-[0_0_8px_rgba(1,250,253,0.3)] group-hover:drop-shadow-[0_0_15px_rgba(1,250,253,0.6)] transition-all duration-300"
                 />
               </div>
             </Link>
             <p className="text-gray-400 text-xs text-center lg:text-left tracking-wide leading-relaxed max-w-xs">
-              FlixTor is your premier destination for streaming movies and popular TV shows in stunning Ultra HD quality. Free, fast, and no sign-up required.
+              FlixTor helps you find movies and TV shows worth watching, with trailers, cast, ratings and themed lists. Free, with no sign-up.
             </p>
           </div>
 
@@ -75,8 +80,10 @@ export function Footer() {
           <nav className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs uppercase font-bold tracking-widest">
             {[
               { name: 'Home', href: '/' },
-              { name: 'Movie Finder', href: '/finder' },
+              { name: 'Search', href: '/search' },
+              { name: 'Match', href: '/match' },
               { name: 'Lists', href: '/list' },
+              { name: 'Blog', href: '/blog' },
               { name: 'Library', href: '/library' },
             ].map((item) => (
               <Link
@@ -178,15 +185,19 @@ export function Footer() {
         </div>
       </div>
 
+      <p className="max-w-7xl mx-auto mt-6 text-center md:text-left text-[11px] text-gray-500">
+        This product uses the <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-[#01FAFD]">TMDB</a> API but is not endorsed or certified by TMDB.
+      </p>
+
       {/* Toast Notification for Instagram Share */}
-      {showToast && (
+      {toast && (
         <div className="fixed bottom-24 left-1/2 transform -translate-x-1/2 z-50 animate-fadeInUp">
           <div className="bg-[#0A0E14] border border-[#01FAFD] rounded-lg px-4 py-2 shadow-lg shadow-[#01FAFD]/20">
-            <p className="text-white text-xs flex items-center gap-2">
+            <p role="status" className="text-white text-xs flex items-center gap-2">
               <svg className="w-4 h-4 text-[#01FAFD]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              Link copied to clipboard! Share it on Instagram.
+              {toast}
             </p>
           </div>
         </div>

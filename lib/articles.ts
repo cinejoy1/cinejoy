@@ -194,7 +194,7 @@ export const articles: Article[] = [
         <p class="text-xs text-gray-600 mt-1">Sources: Collider, Rotten Tomatoes, Hoyts, Wikipedia, Universal Pictures, IMAX Corporation</p>
         <p class="text-xs text-gray-600 mt-1">The Odyssey releases in theaters worldwide on July 17, 2026</p>
         <p class="text-xs text-gray-600 mt-1">Runtime: 172 minutes</p>
-        <p class="text-xs text-gray-600 mt-1">Cineby — Cinema, series, music, and everything in between</p>
+        <p class="text-xs text-gray-600 mt-1">FlixTor — Cinema, series, music, and everything in between</p>
       </div>
     </div>
   `
@@ -367,7 +367,7 @@ export const articles: Article[] = [
         <p class="text-xs text-gray-600 mt-1">The Devil Wears Prada 2 is now playing in theaters worldwide</p>
         <p class="text-xs text-gray-600 mt-1">Rated PG-13</p>
         <p class="text-xs text-gray-600 mt-1">Runtime: 120 minutes</p>
-        <p class="text-xs text-gray-600 mt-1">Cineby — Cinema, series, music, and everything in between</p>
+        <p class="text-xs text-gray-600 mt-1">FlixTor — Cinema, series, music, and everything in between</p>
       </div>
     </div>
   `
@@ -526,7 +526,7 @@ export const articles: Article[] = [
         <p class="text-xs text-gray-600 mt-1">Backrooms is now playing in theaters worldwide</p>
         <p class="text-xs text-gray-600 mt-1">Rated R</p>
         <p class="text-xs text-gray-600 mt-1">Runtime: 110 minutes</p>
-        <p class="text-xs text-gray-600 mt-1">Cineby — Cinema, series, music, and everything in between</p>
+        <p class="text-xs text-gray-600 mt-1">FlixTor — Cinema, series, music, and everything in between</p>
       </div>
     </div>
   `
@@ -1120,7 +1120,7 @@ export const articles: Article[] = [
 
       <div class="border-t border-[#1F2937] mt-12 pt-8 text-center">
         <p class="text-sm text-gray-500">Written by Entertainment Desk</p>
-        <p class="text-xs text-gray-600 mt-2">Cineby</p>
+        <p class="text-xs text-gray-600 mt-2">FlixTor</p>
         <p class="text-xs text-gray-600 mt-1">Sources: HBO, Max, Variety, The Playlist, Hindustan Times, Zoom TV, E! Online, Good Morning America, Telegraph India</p>
         <p class="text-xs text-gray-600 mt-1">Euphoria Season 3 is now streaming on Max</p>
       </div>

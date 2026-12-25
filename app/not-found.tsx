@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { Home, Search } from 'lucide-react';
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: '404 - Scene Not Found | FlixTor',
+  title: 'Page Not Found',
   description: 'The page you are looking for has been cut from the final film.',
 };
 

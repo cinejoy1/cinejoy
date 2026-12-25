@@ -1,17 +1,13 @@
-import { Metadata } from 'next';
-import { Shield, Lock, EyeOff, Cookie, Server, Scale, UserCheck, Radio, FileText } from 'lucide-react';
+import Link from 'next/link';
+import { Shield, Lock, EyeOff, Cookie, UserCheck, Radio, FileText } from 'lucide-react';
+import { pageMetadata } from '@/lib/metadata';
 
-export const metadata: Metadata = {
-  title: 'Privacy Policy | FlixTor',
-  description: 'The honest blueprint of how we protect your space. Zero predictive tracking models, zero data commercialization, and absolute transparency.',
-  robots: {
-    index: false,
-    follow: true,
-  },
-  alternates: {
-    canonical: 'https://flixtor.plus/privacy',
-  },
-};
+export const metadata = pageMetadata({
+  title: 'Privacy Policy',
+  description: 'What FlixTor stores in your browser, which outside services it uses, and what happens to contact form messages.',
+  path: '/privacy',
+  index: false,
+});
 
 export default function PrivacyPage() {
   const sprocketHoles = Array.from({ length: 40 });
@@ -80,28 +76,30 @@ export default function PrivacyPage() {
             
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#01FAFD]/20 bg-[#01FAFD]/10 backdrop-blur-md mb-8 shadow-[0_0_15px_rgba(1,250,253,0.1)]">
               <Shield className="w-3.5 h-3.5 text-[#01FAFD]" />
-              <span className="text-[10px] font-mono text-[#01FAFD] uppercase tracking-widest font-bold">Data Covenant</span>
+              <span className="text-[10px] font-mono text-[#01FAFD] uppercase tracking-widest font-bold">
+                    Your Data
+                  </span>
             </div>
             
             <h1 className="text-4xl sm:text-5xl font-black tracking-tight uppercase mb-6 text-white leading-none">
               THE PRIVACY <br />
               <span className="bg-clip-text bg-gradient-to-r from-white via-[#01FAFD] to-[#01FAFD] drop-shadow-[0_2px_10px_rgba(1,250,253,0.2)] text-transparent">
-                SANCTUARY.
+                POLICY.
               </span>
             </h1>
             
             <p className="text-gray-400 font-mono text-xs tracking-wider uppercase">
-              Last Track update: 2025 // No hidden changes
-            </p>
+                    Last updated: December 25, 2026
+                  </p>
           </div>
 
           <div className="space-y-6 text-gray-300 font-normal text-sm sm:text-base leading-relaxed tracking-wide">
             <p>
-              Just as we refuse to let automated corporate algorithms dictate what movies you discover, we completely refuse to commodify your interactive presence. <span className="text-white font-medium">FlixTor</span> is a sanctuary built for film curators, which means your viewing logs, search flows, and library configurations belong entirely to you.
-            </p>
+                    <span className="text-white font-medium">FlixTor</span> has no user accounts. You can browse, search and keep a watchlist without telling us who you are.
+                  </p>
             <p>
-              We do not track your digital life to package your tastes for brokers. Below is our transparent, straightforward blueprint detailing how we safeguard your interface workspace.
-            </p>
+                    The site does use outside services for analytics, advertising, trailers and images, and these receive some information about your visit. This page lists them. It covers flixtor.plus only: other websites we link to, including play.flixtor.plus, have their own practices.
+                  </p>
           </div>
 
           <div className="space-y-16">
@@ -114,13 +112,13 @@ export default function PrivacyPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold uppercase text-white tracking-wide mb-3 group-hover:text-[#01FAFD] transition-colors">
-                    01. Vault Protocols & Captures
+                    01. What Stays in Your Browser
                   </h2>
                   <p className="text-gray-400 text-sm leading-relaxed mb-4">
-                    When you customize your workspace on FlixTor, we strictly preserve only the fundamental components required to support your account interface: your account credentials, selected library lists, ratings, and display configurations. 
+                    Your watchlist, favorites, viewing history and the movies you skip in Movie Match are saved in your browser&apos;s local storage. Your watchlist, favorites and history are not sent to us. The numbers of skipped movies are sent with each Movie Match request, only to leave those movies out of the results.
                   </p>
                   <p className="text-gray-500 text-xs italic border-l border-white/10 pl-3">
-                    We securely process dynamic cinema datasets utilizing the TMDB API. None of your explicit personal activities or query structures are ever submitted to outside networks.
+                    Searches, filters and Movie Match answers are sent to our server, which asks The Movie Database (TMDB) for matching titles. TMDB receives the search itself, not your IP address. Like most websites, our hosting provider processes technical data such as IP addresses to deliver pages.
                   </p>
                 </div>
               </div>
@@ -134,10 +132,10 @@ export default function PrivacyPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold uppercase text-white tracking-wide mb-3 group-hover:text-[#01FAFD] transition-colors">
-                    02. Zero Commercial Trading
+                    02. Outside Services
                   </h2>
                   <p className="text-gray-400 text-sm leading-relaxed">
-                    We maintain an absolute zero-monetization policy over user interactions. We never trade, rent, or distribute your account identifiers, catalog tracking, or exploration pathways to ad servers, marketing rings, or multi-platform trackers. Your cinematic preferences are your private creative architecture.
+                    <strong className="text-white font-semibold">Analytics:</strong> Google Tag Manager and Google Analytics collect usage data, such as the pages you visit and your device type. <strong className="text-white font-semibold">Advertising:</strong> we show ads from the Adsterra network. Its scripts run on our pages, can open a new tab or window when you click, and can load content from other advertising companies. <strong className="text-white font-semibold">Trailers:</strong> videos come from YouTube, which receives data when a trailer loads. Some trailers on the homepage load automatically. <strong className="text-white font-semibold">Images:</strong> some posters and backdrops load directly from TMDB&apos;s image servers. Each of these services receives your IP address and browser details.
                   </p>
                 </div>
               </div>
@@ -151,10 +149,10 @@ export default function PrivacyPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold uppercase text-white tracking-wide mb-3 group-hover:text-[#01FAFD] transition-colors">
-                    03. Ephemeral Telemetry & Cookies
+                    03. Cookies
                   </h2>
                   <p className="text-gray-400 text-sm leading-relaxed">
-                    FlixTor uses local storage and fundamental, essential session elements purely to remember who you are logged in as and to keep your customized themes locked into your screen design. We run completely clear of tracking pixels, analytical profiling arrays, or cross-site tracking scripts.
+                    We do not set cookies of our own. Google, the advertising network and YouTube can set cookies or use similar storage. Our <Link href="/cookies" className="text-[#01FAFD] hover:underline">Cookie Policy</Link> has the details and explains how to block them.
                   </p>
                 </div>
               </div>
@@ -168,10 +166,10 @@ export default function PrivacyPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-bold uppercase text-white tracking-wide mb-3 group-hover:text-[#01FAFD] transition-colors">
-                    04. Autonomy & Instant Purge
+                    04. Contact Messages and Your Choices
                   </h2>
                   <p className="text-gray-400 text-sm leading-relaxed">
-                    You maintain ultimate jurisdiction over your profile environment. At any given split-second, you have the full authority to wipe your databases, export your records, or permanently trigger a complete purge of your entire account registry from our servers. When you drop the reel, no digital trace remains behind.
+                    If you use the contact form, we receive your name, email address and message through an email delivery service, and use them to answer you. Your IP address is held briefly in memory to limit spam. To remove your watchlist, favorites and history, clear this site&apos;s data in your browser settings. For questions about your data, use the <Link href="/contact" className="text-[#01FAFD] hover:underline">contact page</Link>.
                   </p>
                 </div>
               </div>
@@ -184,8 +182,8 @@ export default function PrivacyPage() {
             <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#01FAFD]/40 to-transparent" />
             <FileText className="w-5 h-5 text-[#01FAFD] mx-auto mb-3" />
             <p className="text-xs text-gray-400 leading-relaxed max-w-md mx-auto">
-              Our code infrastructure strictly respects modern regulatory landscapes (GDPR & CCPA), but we choose to hold ourselves to an even higher standard: <span className="text-white font-medium">The standard of true cinematic enthusiasts.</span>
-            </p>
+                    We will update this page, and the date at the top, when the services we use change.
+                  </p>
           </div>
 
           {/* OUTRO */}
@@ -196,7 +194,7 @@ export default function PrivacyPage() {
               <span>[ LOCKING THE VAULT ]</span>
             </div>
             <p className="text-2xl font-black text-white uppercase tracking-tighter drop-shadow-[0_4px_12px_rgba(255,255,255,0.05)]">
-              YOUR DISCOVERY IS YOURS.
+              YOUR LISTS STAY WITH YOU.
             </p>
           </div>
 

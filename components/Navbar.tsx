@@ -38,14 +38,14 @@ export function Navbar() {
 
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isSearchModalOpen) {
-        setIsSearchModalOpen(false);
-        setSearchQuery('');
-      }
+      if (e.key !== 'Escape') return;
+      setIsOpen(false);
+      setIsSearchModalOpen(false);
+      setSearchQuery('');
     };
     document.addEventListener('keydown', handleEsc);
     return () => document.removeEventListener('keydown', handleEsc);
-  }, [isSearchModalOpen]);
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,6 +93,7 @@ export function Navbar() {
                   src="/img/header-logo.png"
                   alt="FlixTor"
                   fill
+                  sizes="160px"
                   className="object-contain object-left drop-shadow-[0_0_8px_rgba(1,250,253,0.3)] group-hover:drop-shadow-[0_0_15px_rgba(1,250,253,0.6)] transition-all duration-300"
                   priority
                 />
@@ -161,7 +162,8 @@ export function Navbar() {
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="lg:hidden flex items-center justify-center w-10 h-10 rounded-full text-white hover:bg-white/5 transition-all"
-              aria-label="Toggle Menu"
+              aria-label={isOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isOpen}
             >
               {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
@@ -194,7 +196,8 @@ export function Navbar() {
                   <input
                     ref={searchInputRef}
                     type="text"
-                    placeholder="Search movies, TV shows, genres..."
+                    placeholder="Search movies, TV shows, people..."
+                    aria-label="Search"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="w-full pl-16 pr-16 py-5 md:py-6 bg-[#0A0E14] border border-white/10 rounded-2xl text-white text-lg md:text-xl font-medium tracking-wide focus:outline-none focus:border-[#01FAFD] transition-all placeholder-gray-500 shadow-2xl"
