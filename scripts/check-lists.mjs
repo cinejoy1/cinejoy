@@ -1,10 +1,10 @@
-// Compares every entry in lib/lists.ts with TMDB and reports what does not match.
+// Compares every entry in content/lists with TMDB and reports what does not match.
 // Run it after editing a list:  pnpm check:lists   (or: pnpm check:lists brad-pitt)
 //
 // It checks that the id exists, that title and year agree, that a "Movies like"
 // title has the right number, and, for lists about a person, that TMDB credits them.
 import { existsSync } from 'node:fs';
-import { movieLists } from '../lib/lists.ts';
+import { allLists } from '../content/lists/index.ts';
 
 if (!process.env.TMDB_API_KEY && existsSync('.env.local')) process.loadEnvFile('.env.local');
 const key = process.env.TMDB_API_KEY;
@@ -30,30 +30,35 @@ async function tmdb(path) {
 const plain = (text = '') =>
   text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&amp;|&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
 
-/** The bold text at the start of a note: "Title (2010)" */
-function expected(note) {
-  const label = /<span[^>]*>(.*?)<\/span>/.exec(note)?.[1] || '';
+/** "Title (2010)" -> title and year */
+function expected(label) {
   const year = /\((\d{4})[^)]*\)\s*$/.exec(label)?.[1];
   return { title: label.replace(/\s*\((\d{4}|TV)[^)]*\)\s*$/, ''), year: year && Number(year) };
 }
 
 async function checkEntry(entry, credits) {
   const type = entry.type || 'movie';
-  const wanted = expected(entry.note);
-  if (!wanted.title) return ['the note does not start with a title in a <span>'];
+  const wanted = expected(entry.title);
+  if (!wanted.title) return ['the title is empty'];
   const found = await tmdb(`${type}/${entry.id}`);
   if (!found) return [`TMDB has no ${type} with id ${entry.id}`];
 
   const problems = [];
   const names = [found.title, found.name, found.original_title, found.original_name].filter(Boolean).map(plain);
   const title = plain(wanted.title);
-  if (!names.some((name) => name === title || title.endsWith(` ${name}`) || title.startsWith(`${name} `))) {
+  let matches = names.some((name) => name === title || title.endsWith(` ${name}`) || title.startsWith(`${name} `));
+  if (!matches) {
+    // TMDB's main title is not always the best known one: accept its alternative titles too.
+    const other = await tmdb(`${type}/${entry.id}/alternative_titles`);
+    matches = (other?.titles || other?.results || []).some((item) => plain(item.title) === title);
+  }
+  if (!matches) {
     problems.push(`id ${entry.id} is "${found.title || found.name}"`);
   }
   // Films may open a year or two apart in different countries. TV years describe the appearance.
   const year = Number((found.release_date || '').slice(0, 4));
   if (type === 'movie' && wanted.year && year && Math.abs(year - wanted.year) > 2) {
-    problems.push(`id ${entry.id} is the ${year} film, the note says ${wanted.year}`);
+    problems.push(`id ${entry.id} is the ${year} film, the list says ${wanted.year}`);
   }
   if (credits && !entry.uncredited && !credits.has(`${type}-${entry.id}`)) {
     problems.push(`TMDB does not credit this person in ${type} ${entry.id}`);
@@ -62,7 +67,7 @@ async function checkEntry(entry, credits) {
 }
 
 const only = process.argv[2];
-const lists = movieLists.filter((list) => !only || list.slug.includes(only));
+const lists = allLists.filter((list) => !only || list.slug.includes(only));
 if (!lists.length) {
   console.error(`No list matches "${only}".`);
   process.exit(2);
@@ -80,7 +85,7 @@ for (const list of lists) {
     const batch = list.movies.slice(start, start + 15);
     const results = await Promise.all(batch.map((entry) => checkEntry(entry, credits)));
     results.forEach((found, index) => {
-      for (const problem of found) problems.push(`#${start + index + 1} "${expected(batch[index].note).title}": ${problem}`);
+      for (const problem of found) problems.push(`#${start + index + 1} "${expected(batch[index].title).title}": ${problem}`);
     });
   }
 
@@ -96,7 +101,7 @@ for (const list of lists) {
   console.log(`${problems.length ? 'FAIL' : 'ok  '} ${list.slug} (${list.movies.length} entries)`);
   for (const problem of problems) console.log(`     ${problem}`);
   for (const entry of list.movies.filter((item) => item.uncredited)) {
-    console.log(`     note: "${expected(entry.note).title}" is not in the TMDB credits. ${entry.uncredited}`);
+    console.log(`     note: "${expected(entry.title).title}" is not in the TMDB credits. ${entry.uncredited}`);
   }
 }
 console.log(total ? `\n${total} problem(s) found.` : '\nEvery entry matches TMDB.');

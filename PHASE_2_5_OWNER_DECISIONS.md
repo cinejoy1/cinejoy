@@ -43,7 +43,9 @@ None of them stops a private Preview deployment. The live site already contains 
 
 ## 3. Nick Reiner list
 
-**Now:** `/list/nick-reiner-movies-tv-shows` is published. It has two entries, and its text discusses a pending criminal case against a real person. TMDB does not confirm one entry, an appearance on *The Late Show with Stephen Colbert*.
+**Update, December 25, 2026:** the text was rewritten and the unconfirmed entry removed, so one film is left. The page still mentions the criminal case in one short paragraph. The choice is now between keeping it (A) and unpublishing it (C).
+
+**Before the update:** `/list/nick-reiner-movies-tv-shows` is published. It has two entries, and its text discusses a pending criminal case against a real person. TMDB does not confirm one entry, an appearance on *The Late Show with Stephen Colbert*.
 
 **Choose one:**
 - **A.** Keep it as it is.

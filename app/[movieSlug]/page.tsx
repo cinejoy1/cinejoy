@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import MovieDetail from '@/components/MovieDetail';
+import TitlePage from '@/components/title/TitlePage';
 import { yearOf } from '@/lib/format';
 import { idFromSlug, titleHref } from '@/lib/links';
 import { notFoundMetadata, pageMetadata } from '@/lib/metadata';
@@ -41,5 +41,5 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function MoviePage(props: Props) {
   const details = await load(props);
   if (!details) notFound();
-  return <MovieDetail key={details.item.id} details={details} />;
+  return <TitlePage key={details.item.id} type="movie" details={details} />;
 }

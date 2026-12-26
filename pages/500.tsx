@@ -7,19 +7,19 @@ export default function ServerError() {
   return (
     <>
       <Head>
-        <title>This page could not be loaded | FlixTor</title>
+        <title>This page could not be loaded | Cinejoy</title>
         <meta name="robots" content="noindex" />
-        <style>{'body{margin:0;background:#06080C;color:#fff;font-family:system-ui,sans-serif}'}</style>
+        <style>{'body{margin:0;background:#050505;color:#fff;font-family:system-ui,sans-serif}'}</style>
       </Head>
       <main style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24, textAlign: 'center' }}>
         <h1 style={{ margin: 0, fontSize: 28 }}>This page could not be loaded</h1>
-        <p style={{ margin: 0, color: '#9ca3af' }}>Our movie data source may be busy. Please try again in a moment.</p>
+        <p style={{ margin: 0, color: '#a5a5a5' }}>Our movie data source may be busy. Please try again in a moment.</p>
         {/* An empty address reloads the current page, even without JavaScript. */}
-        <a href="" style={{ padding: '12px 24px', borderRadius: 8, background: '#01FAFD', color: '#06080C', fontWeight: 700, textDecoration: 'none' }}>
+        <a href="" style={{ padding: '12px 24px', borderRadius: 8, background: '#C6FC16', color: '#050505', fontWeight: 700, textDecoration: 'none' }}>
           Try again
         </a>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load is safer after a server error */}
-        <a href="/" style={{ color: '#9ca3af' }}>Back to the homepage</a>
+        <a href="/" style={{ color: '#a5a5a5' }}>Back to the homepage</a>
       </main>
     </>
   );

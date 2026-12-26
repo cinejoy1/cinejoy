@@ -1,8 +1,8 @@
 import 'server-only';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import PersonDetail from '@/components/PersonDetail';
-import { idFromSlug, slugify } from '../links';
+import PersonPage from '@/components/person/PersonPage';
+import { idFromSlug, personHref } from '../links';
 import { notFoundMetadata, pageMetadata } from '../metadata';
 import type { PersonRole } from '../person-roles';
 import { getPerson } from './people';
@@ -35,7 +35,8 @@ export function createPersonPage(role: PersonRole) {
     return pageMetadata({
       title: `${person.name} (${label}): Movies & TV Shows`,
       description: person.biography || `${person.name}: movies, TV shows and ${fallback}, with biography and filmography.`,
-      path: `/${role}/${slugify(person.name, person.id)}`,
+      // Every section shows the same person, so they all name one original address.
+      path: personHref(person),
       type: 'profile',
       image: person.profile_path
         ? { url: `https://image.tmdb.org/t/p/h632${person.profile_path}`, alt: person.name }
@@ -46,7 +47,7 @@ export function createPersonPage(role: PersonRole) {
   async function Page(props: Props) {
     const data = await load(props);
     if (!data) notFound();
-    return <PersonDetail {...data} role={role} />;
+    return <PersonPage {...data} role={role} />;
   }
 
   return { generateMetadata, Page };

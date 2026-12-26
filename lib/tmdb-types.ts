@@ -30,6 +30,7 @@ export interface Cast {
   name: string;
   character: string;
   profile_path: string | null;
+  known_for_department?: string;
 }
 
 export interface Crew {
@@ -38,6 +39,7 @@ export interface Crew {
   job: string;
   department: string;
   profile_path: string | null;
+  known_for_department?: string;
 }
 
 export interface Video {
@@ -109,6 +111,8 @@ export interface TVShow {
     air_date: string;
   }[];
   episode_run_time: number[];
+  created_by?: { id: number; name: string; profile_path: string | null }[];
+  networks?: { id: number; name: string }[];
 }
 
 export interface Page<T> {
@@ -122,11 +126,14 @@ export interface Page<T> {
 export interface TitleDetails<T> {
   item: T;
   cast: Cast[];
+  /** The best known jobs, one entry per person and job. */
   crew: Crew[];
   videos: Video[];
   keywords: Keyword[];
   images: { backdrops: MediaImage[] };
+  /** TMDB's recommendations, then similar titles that are not among them. */
   related: Movie[];
+  similar: Movie[];
   reviews: Page<Review>;
 }
 

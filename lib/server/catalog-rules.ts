@@ -12,7 +12,9 @@ const language: Check = (v) => /^[a-z]{2}$/.test(v);
 const text: Check = (v) => v.trim().length > 0 && v.length <= 100;
 const oneOf = (...values: string[]): Check => (v) => values.includes(v);
 
-const discover = { page, with_genres: ids, with_keywords: ids, with_original_language: language };
+const discover = {
+  page, with_genres: ids, with_keywords: ids, with_original_language: language, 'vote_average.gte': oneOf('5', '6', '7', '8'),
+};
 const search = { query: text, page };
 
 export interface CatalogRule {
@@ -39,6 +41,7 @@ export const CATALOG_RULES: CatalogRule[] = [
     params: { ...discover, sort_by: oneOf(...TV_SORTS), first_air_date_year: year },
     ttl: HOUR,
   },
+  { pattern: /^trending\/(all|movie|tv)\/week$/, params: { page }, ttl: HOUR },
   { pattern: /^search\/(movie|tv|person|multi)$/, params: search, required: ['query'], ttl: HOUR / 2 },
   { pattern: /^(movie|tv)\/[1-9]\d{0,8}\/videos$/, params: {}, ttl: 6 * HOUR },
   { pattern: /^(movie|tv)\/[1-9]\d{0,8}\/reviews$/, params: { page }, ttl: 6 * HOUR },

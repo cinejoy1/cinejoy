@@ -1,8 +1,7 @@
 import type { MetadataRoute } from 'next';
-import { articles } from '@/lib/articles';
+import { articles, isoDate, lists } from '@/lib/content';
 import { GENRES } from '@/lib/genres';
 import { titleHref } from '@/lib/links';
-import { movieLists } from '@/lib/lists';
 import { findKeyword } from '@/lib/server/keywords';
 import { getTitles, mapInBatches } from '@/lib/server/tmdb';
 import { SITE_URL } from '@/lib/site';
@@ -46,8 +45,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const keywords = await mapInBatches(KEYWORDS, async (slug) => ((await findKeyword(slug)) ? slug : null));
 
   const paths = new Set([
-    ...['/', '/movies', '/tv', '/match', '/list', '/blog'],
-    ...movieLists.map((list) => `/list/${list.slug}`),
+    ...['/', '/movies', '/tv', '/discover', '/match', '/list', '/blog'],
+    ...lists.map((list) => `/list/${list.slug}`),
     ...GENRES.map((genre) => `/genre/${genre.slug}`),
     ...titles.map((title) => titleHref(title)),
     ...keywords.filter((slug) => slug !== null).map((slug) => `/keyword/${slug}`),
@@ -58,7 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Only articles have a real publication date to report.
     ...articles.map((article) => ({
       url: `${SITE_URL}/blog/${article.slug}`,
-      lastModified: new Date(`${article.date} UTC`),
+      lastModified: isoDate(article.date),
     })),
   ];
 }

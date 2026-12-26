@@ -108,21 +108,34 @@ export function toCard(item: Movie, type: MediaType): Movie {
   };
 }
 
+// Shown on title pages, in this order.
+const CREW_JOBS = [
+  'Director', 'Writer', 'Screenplay', 'Story', 'Novel', 'Original Music Composer', 'Director of Photography', 'Editor',
+  'Producer', 'Executive Producer', 'Production Design', 'Costume Design',
+];
+
+function pickCrew(crew: Crew[] = []): Crew[] {
+  const seen = new Set<string>();
+  return crew
+    .filter(({ id, job }) => CREW_JOBS.includes(job) && !seen.has(`${id}-${job}`) && seen.add(`${id}-${job}`))
+    .sort((a, b) => CREW_JOBS.indexOf(a.job) - CREW_JOBS.indexOf(b.job));
+}
+
 function splitDetails<T extends DetailExtras>(data: T, type: MediaType, keywords: Keyword[]): TitleDetails<T> {
   const { credits, videos, images, recommendations, similar, reviews, ...item } = data;
   const seen = new Set<number>();
-  const related = [...(recommendations?.results || []), ...(similar?.results || [])]
+  const cards = (entries: Movie[] = []) => entries
     .filter((entry) => entry.poster_path && !seen.has(entry.id) && seen.add(entry.id))
-    .slice(0, 20)
-    .map((entry) => toCard(entry, type));
+    .map((entry) => ({ ...toCard(entry, type), overview: '' }));
   return {
     item: item as T,
-    cast: (credits?.cast || []).filter((person) => person.profile_path).slice(0, 15),
-    crew: (credits?.crew || []).filter((person) => person.profile_path),
+    cast: (credits?.cast || []).slice(0, 18),
+    crew: pickCrew(credits?.crew),
     videos: (videos?.results || []).filter((video) => video.site === 'YouTube'),
     keywords,
     images: { backdrops: (images?.backdrops || []).slice(0, 10) },
-    related,
+    related: cards(recommendations?.results),
+    similar: cards(similar?.results),
     reviews: reviews || { page: 1, results: [], total_pages: 0, total_results: 0 },
   };
 }

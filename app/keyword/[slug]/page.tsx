@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import TitleExplorer from '@/components/TitleExplorer';
+import TitleBrowser from '@/components/browse/TitleBrowser';
+import PageHeader from '@/components/ui/PageHeader';
+import type { BrowseScope } from '@/lib/browse';
 import { findGenre } from '@/lib/genres';
 import { keywordHref, slugText } from '@/lib/links';
 import { notFoundMetadata, pageMetadata } from '@/lib/metadata';
+import { getFirstPages } from '@/lib/server/catalog';
 import { findKeyword } from '@/lib/server/keywords';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -32,25 +34,16 @@ export default async function KeywordPage({ params }: Props) {
   const keyword = await findKeyword((await params).slug);
   if (!keyword) notFound();
   const name = titleCase(keyword.name);
+  const scope: BrowseScope = { type: 'all', keywordId: keyword.id };
 
   return (
-    <main className="min-h-screen bg-[#06080C] text-[#F3F4F6] selection:bg-[#01FAFD] selection:text-[#06080C] pt-28 md:pt-32 pb-24 px-6 md:px-16 lg:px-24">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-6 text-sm text-gray-400">
-          <Link href="/" className="hover:text-[#01FAFD] transition">Home</Link>
-          <span className="mx-2">/</span>
-          <span className="text-[#01FAFD]">Keyword: {name}</span>
-        </div>
-        <TitleExplorer
-          keywordId={keyword.id}
-          heading={
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tighter mb-3 text-white">
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3FF9FB] via-[#01FAFD] to-[#01D4D7]">{name}</span>{' '}
-              Movies & TV Shows
-            </h1>
-          }
-        />
-      </div>
-    </main>
+    <div className="wrap">
+      <PageHeader
+        title={`${name}: movies and TV shows`}
+        text={`Titles tagged "${keyword.name}" on TMDB.`}
+        crumbs={[{ label: 'Discover', href: '/discover' }, { label: name }]}
+      />
+      <TitleBrowser key={keyword.id} scope={scope} first={await getFirstPages(scope)} />
+    </div>
   );
 }

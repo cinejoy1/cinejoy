@@ -3,7 +3,7 @@ import { truncate } from './format';
 import { SITE_NAME, SITE_URL, SOCIAL_IMAGE } from './site';
 
 interface PageInfo {
-  /** Without the site name: the root layout adds " | FlixTor". */
+  /** Without the site name: the root layout adds " | Cinejoy". */
   title: string;
   description: string;
   /** Path of the page itself, such as "/movies". Becomes the canonical URL. */

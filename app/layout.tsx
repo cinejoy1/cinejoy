@@ -1,37 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Montserrat, DM_Sans } from "next/font/google";
+import { Archivo, Instrument_Sans } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
+import SiteFooter from "@/components/layout/SiteFooter";
+import SiteHeader from "@/components/layout/SiteHeader";
+import StartWhenLoaded from "@/components/layout/StartWhenLoaded";
 import JsonLd from "@/components/JsonLd";
 import AdsterraPopunder from "@/components/AdsterraPopunder";
 import Script from "next/script";
+import { Fragment } from "react";
 import { SITE_NAME, SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
+// Titles. The width axis gives them their wide, cinematic shape. Their stand-in while the
+// font loads is "Title Fallback" in globals.css, because the automatic one ignores the width.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-title", display: "swap", adjustFontFallback: false });
+// Everything else.
+const instrument = Instrument_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-montserrat",
-  display: "swap",
-});
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-dm-sans",
-  display: "swap",
-});
-
-const TITLE = 'FlixTor - Discover Movies & TV Shows';
+const TITLE = `${SITE_NAME}: Discover Movies & TV Shows`;
 const DESCRIPTION =
-  'Find your next movie or TV show: trailers, cast, ratings and reviews, themed lists, and a quick quiz that suggests what to watch.';
+  'Find your next movie or TV show: trailers, cast, ratings and reviews, curated collections, and a picker that suggests what to watch tonight.';
 
 export const viewport: Viewport = {
-  themeColor: '#06080C',
+  themeColor: '#050505',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -39,17 +29,13 @@ export const viewport: Viewport = {
   colorScheme: 'dark',
 };
 
-const favicon = (size: number) => ({
-  url: `/img/favicons/favicon-${size}x${size}.png`, sizes: `${size}x${size}`, type: 'image/png',
-});
-
 // Defaults only. Each page sets its own title, description and canonical URL
 // with pageMetadata(). There is no canonical here, because every page would inherit it.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: TITLE, template: '%s | FlixTor' },
+  title: { default: TITLE, template: `%s | ${SITE_NAME}` },
   description: DESCRIPTION,
-  authors: [{ name: 'FlixTor Team' }],
+  authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
   robots: {
@@ -65,13 +51,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: 'en_US',
     type: 'website',
-    images: [{ url: SOCIAL_IMAGE, width: 1254, height: 1254, alt: SITE_NAME }],
+    images: [{ url: SOCIAL_IMAGE, width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [SOCIAL_IMAGE] },
+  // TEMPORARY icons until the owner supplies the Cinejoy logo. See components/brand/Logo.tsx.
   icons: {
-    icon: [16, 32, 48, 96].map(favicon),
-    shortcut: '/img/favicons/favicon.ico',
-    apple: { url: '/img/favicons/apple-touch-icon-180x180.png', sizes: '180x180', type: 'image/png' },
+    icon: [{ url: '/brand/icon.svg', type: 'image/svg+xml' }, { url: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' }],
+    apple: { url: '/brand/icon-180.png', sizes: '180x180', type: 'image/png' },
   },
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   category: 'entertainment',
@@ -94,7 +80,7 @@ const structuredData = {
         'query-input': 'required name=search_term_string',
       },
     },
-    { '@type': 'Organization', name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/img/brand-logo.png` },
+    { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
   ],
 };
 
@@ -104,43 +90,46 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${inter.variable} ${montserrat.variable} ${dmSans.variable}`}
-    >
-      <head>
-        <link rel="preconnect" href="https://image.tmdb.org" />
-      </head>
-      <body className="font-sans antialiased bg-[#06080C] text-white">
-        <Script
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-MVBTKVLW"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-GMXNZNXN2X');
-          `}
-        </Script>
+    <StartWhenLoaded>
+      <html
+        lang="en"
+        className={`${archivo.variable} ${instrument.variable}`}
+      >
+        <head>
+          <link rel="preconnect" href="https://image.tmdb.org" />
+        </head>
+        <body className="font-sans antialiased">
+          <Script
+            src="https://www.googletagmanager.com/gtm.js?id=GTM-MVBTKVLW"
+            strategy="afterInteractive"
+          />
+          <Script id="google-analytics" strategy="afterInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'G-GMXNZNXN2X');
+            `}
+          </Script>
 
-        <JsonLd data={structuredData} />
+          <JsonLd data={structuredData} />
 
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[250] focus:px-4 focus:py-2 focus:bg-[#01FAFD] focus:text-[#06080C] focus:rounded-lg focus:font-bold"
-        >
-          Skip to content
-        </a>
-        <Navbar />
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-ctl focus:bg-lime focus:px-4 focus:py-2.5 focus:font-semibold focus:text-ink"
+          >
+            Skip to content
+          </a>
+          <SiteHeader />
 
-        <main id="main-content" className="min-h-screen">
-          {children}
-        </main>
-        <AdsterraPopunder />
-        <Footer />
-      </body>
-    </html>
+          <main id="main-content" className="min-h-[70vh]">
+            {/* The named fragment is part of the fix explained in StartWhenLoaded. */}
+            <Fragment key="page">{children}</Fragment>
+          </main>
+          <AdsterraPopunder />
+          <SiteFooter />
+        </body>
+      </html>
+    </StartWhenLoaded>
   );
 }

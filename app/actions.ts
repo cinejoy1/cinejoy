@@ -1,66 +1,97 @@
 'use server';
 
-import { buildFilters, isKnownAnswer, type Answer, type MatchFilters } from '@/lib/match';
-import { toCard, tmdb, today } from '@/lib/server/tmdb';
-import type { Movie, Page } from '@/lib/tmdb-types';
+import { findGenre } from '@/lib/genres';
+import { ERAS, labelOf, MOODS, readAnswers, searchFor, type Answers, type QuestionId } from '@/lib/match';
+import { tmdb, today, toCard } from '@/lib/server/tmdb';
+import type { MediaType, Movie, Page } from '@/lib/tmdb-types';
 
-export interface MatchResult {
-  movies: Movie[];
-  /** True when nothing fitted every answer and length or era were left out. */
-  relaxed: boolean;
+export interface Pick {
+  title: Movie;
+  /** Why it was suggested. Every line is checked against the title's own data. */
+  reasons: string[];
 }
 
-const WANTED = 20;
-const MAX_PAGES = 4;
+export interface PickResult {
+  picks: Pick[];
+  /** Answers that had to be ignored, because nothing fitted all of them. */
+  ignored: QuestionId[];
+}
 
-async function findMovies(filters: MatchFilters, excluded: Set<number>): Promise<Movie[]> {
+const WANTED = 18;
+const PAGES = 2;
+// The first of these is given up first when nothing fits.
+const LEAST_IMPORTANT: QuestionId[] = ['fame', 'time', 'era', 'mood', 'genre'];
+
+async function search(answers: Answers, type: MediaType, excluded: Set<number>): Promise<Movie[]> {
+  const params = searchFor(answers, type);
+  if (!params) return [];
+  const newest = type === 'tv' ? 'first_air_date.lte' : 'primary_release_date.lte';
   const found: Movie[] = [];
-  for (let page = 1; page <= MAX_PAGES && found.length < WANTED; page++) {
-    const data = await tmdb<Page<Movie>>('discover/movie', {
-      language: 'en-US',
-      include_adult: false,
-      sort_by: 'popularity.desc',
-      'vote_count.gte': 300,
-      with_genres: filters.genre,
-      'primary_release_date.gte': filters.yearMin && `${filters.yearMin}-01-01`,
-      'primary_release_date.lte': filters.yearMax ? `${filters.yearMax}-12-31` : today(),
-      'with_runtime.gte': filters.runtimeMin,
-      'with_runtime.lte': filters.runtimeMax,
-      page,
+  for (let page = 1; page <= PAGES + 3 && found.length < WANTED * 1.5; page++) {
+    const data = await tmdb<Page<Movie>>(`discover/${type}`, {
+      language: 'en-US', include_adult: false, ...params, [newest]: params[newest as keyof typeof params] || today(), page,
     });
-    found.push(...data.results.filter((movie) => movie.poster_path && !excluded.has(movie.id)).map((movie) => toCard(movie, 'movie')));
+    // TV has separate numbering, so the page sends TV ids as negative numbers.
+    found.push(...data.results.filter((item) => item.poster_path && !excluded.has(type === 'tv' ? -item.id : item.id)).map((item) => toCard(item, type)));
     if (page >= data.total_pages) break;
   }
   return found;
 }
 
-function score(movie: Movie, filters: MatchFilters): number {
-  const fits = filters.boosts.filter((id) => movie.genre_ids?.includes(id)).length;
-  const older = filters.preferOlder && Number(movie.release_date.slice(0, 4)) < 2005 ? 1 : 0;
-  // A little chance, so the same answers do not always give the same order.
-  return fits * 2 + older * 2 + movie.vote_average / 2 + Math.random();
+function fitsMood(title: Movie, answers: Answers): boolean {
+  const wanted = answers.mood ? MOODS[answers.mood][title.media_type!] : [];
+  return wanted.some((id) => title.genre_ids?.includes(id));
+}
+
+function reasonsFor(title: Movie, answers: Answers, used: Answers): string[] {
+  const type = title.media_type!;
+  const reasons: string[] = [];
+  const genre = used.genre && findGenre(used.genre);
+  if (genre) reasons.push(`Its genre is ${genre.name}, as you asked.`);
+  if (answers.mood && fitsMood(title, answers)) reasons.push(`Its genres match "${MOODS[answers.mood].label}".`);
+  if (used.era) reasons.push(`It came out in ${title.release_date.slice(0, 4)}, within "${ERAS[used.era].label}".`);
+  if (used.time) reasons.push(`Its length fits "${labelOf('time', used)}".`);
+  if (title.vote_count) {
+    const votes = `${title.vote_average.toFixed(1)} out of 10 from ${title.vote_count.toLocaleString('en-US')} votes on TMDB`;
+    reasons.push(used.fame === 'hidden' ? `Lesser known, but rated ${votes}.` : `Rated ${votes}.`);
+  }
+  if (reasons.length === 1) reasons.unshift(`It is one of the most popular ${type === 'tv' ? 'shows' : 'movies'} on TMDB right now.`);
+  return reasons;
 }
 
 /** Returns null when the movie data could not be loaded. */
-export async function matchMovies(answers: Answer[], excludedIds: number[]): Promise<MatchResult | null> {
+export async function pickTitles(given: Answers, excludedIds: number[]): Promise<PickResult | null> {
   // Server actions can be called by anyone, so the input is checked here.
-  if (!Array.isArray(answers) || !Array.isArray(excludedIds)) return { movies: [], relaxed: false };
-  const filters = buildFilters(answers.slice(0, 200).filter(isKnownAnswer));
-  const excluded = new Set(excludedIds.slice(0, 5000).filter(Number.isInteger));
+  const answers = readAnswers((id) => given?.[id]);
+  const excluded = new Set((Array.isArray(excludedIds) ? excludedIds : []).slice(0, 1000).filter(Number.isInteger));
+  const types: MediaType[] = answers.type ? [answers.type as MediaType] : ['movie', 'tv'];
 
   try {
-    let movies = await findMovies(filters, excluded);
-    const relaxed = movies.length === 0;
-    if (relaxed) movies = await findMovies({ ...filters, runtimeMin: null, runtimeMax: null }, excluded);
-    if (movies.length === 0) movies = await findMovies({ ...filters, runtimeMin: null, runtimeMax: null, yearMin: null, yearMax: null }, excluded);
-    const ranked = movies
-      .map((movie) => ({ movie, points: score(movie, filters) }))
+    const used = { ...answers };
+    const ignored: QuestionId[] = [];
+    let found: Movie[][] = [];
+    for (const next of [null, ...LEAST_IMPORTANT.filter((id) => answers[id])]) {
+      if (next) {
+        delete used[next];
+        ignored.push(next);
+      }
+      found = await Promise.all(types.map((type) => search(used, type, excluded)));
+      if (found.some((list) => list.length > 0)) break;
+    }
+
+    // Best first: the mood, then the rating. Position in TMDB's popularity order breaks ties.
+    const ranked = found.map((list) => list
+      .map((title, index) => ({ title, points: (fitsMood(title, answers) ? 2 : 0) + title.vote_average - index * 0.05 }))
       .sort((a, b) => b.points - a.points)
-      .slice(0, WANTED)
-      .map(({ movie }) => movie);
-    return { movies: ranked, relaxed: relaxed && ranked.length > 0 };
+      .map(({ title }) => title));
+    // With both types, movies and shows take turns.
+    const mixed = Array.from({ length: Math.max(...ranked.map((list) => list.length)) }, (_, index) => ranked.map((list) => list[index])).flat();
+    return {
+      picks: mixed.filter(Boolean).slice(0, WANTED).map((title) => ({ title, reasons: reasonsFor(title, answers, used) })),
+      ignored,
+    };
   } catch (error) {
-    console.error(error instanceof Error ? error.message : 'Movie match failed');
+    console.error(error instanceof Error ? error.message : 'Movie Picker failed');
     return null;
   }
 }

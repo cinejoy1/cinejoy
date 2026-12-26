@@ -21,11 +21,9 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   };
 
   return (
-    <main className="min-h-screen bg-[#06080C] text-white pt-32 text-center">
+    <div className="wrap max-w-2xl py-20 text-center md:py-28">
       <LoadError message="Our movie data source may be busy. Please try again in a moment." onRetry={retry} />
-      <Link href="/" className="text-sm text-gray-400 hover:text-[#01FAFD] transition">
-        Back to the homepage
-      </Link>
-    </main>
+      <Link href="/" className="mt-6 inline-block py-2 font-semibold text-soft hover:text-lime">Back to the homepage</Link>
+    </div>
   );
 }

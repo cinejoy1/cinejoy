@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
-import TitleExplorer from '@/components/TitleExplorer';
+import TitleBrowser from '@/components/browse/TitleBrowser';
+import PageHeader from '@/components/ui/PageHeader';
+import type { BrowseScope } from '@/lib/browse';
 import { findGenre, GENRE_ALIASES, GENRES } from '@/lib/genres';
 import { notFoundMetadata, pageMetadata } from '@/lib/metadata';
+import { getFirstPages } from '@/lib/server/catalog';
 
 type Props = { params: Promise<{ slug: string }> };
+
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return GENRES.map(({ slug }) => ({ slug }));
@@ -28,25 +32,16 @@ export default async function GenrePage({ params }: Props) {
   const genre = findGenre(slug);
   if (!genre) notFound();
 
+  const kinds = [genre.movie && 'movies', genre.tv && 'TV shows'].filter(Boolean).join(' and ');
+  const scope: BrowseScope = { type: genre.movie && genre.tv ? 'all' : genre.movie ? 'movie' : 'tv', genre };
   return (
-    <main className="min-h-screen bg-gradient-to-b from-[#05050A] to-black text-white pt-24 md:pt-28 pb-16 px-6 md:px-16 lg:px-24">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-6 text-sm text-gray-400">
-          <Link href="/" className="hover:text-red-400 transition">Home</Link>
-          <span className="mx-2">/</span>
-          <span className="text-red-400">{genre.name}</span>
-        </div>
-        <TitleExplorer
-          genre={genre}
-          accent="red"
-          heading={
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-black tracking-tighter mb-3 text-white">
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#DC2626] to-[#b50000]">{genre.name}</span>{' '}
-              {[genre.movie && 'Movies', genre.tv && 'TV Shows'].filter(Boolean).join(' & ')}
-            </h1>
-          }
-        />
-      </div>
-    </main>
+    <div className="wrap">
+      <PageHeader
+        title={`${genre.name} ${kinds}`}
+        text={`Popular ${genre.name === 'TV Movie' ? 'TV' : genre.name.toLowerCase().replace('tv', 'TV')} titles first. Change the order, year, rating or language below.`}
+        crumbs={[{ label: 'Discover', href: '/discover' }, { label: genre.name }]}
+      />
+      <TitleBrowser key={genre.slug} scope={scope} first={await getFirstPages(scope)} />
+    </div>
   );
 }

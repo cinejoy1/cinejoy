@@ -56,12 +56,6 @@ const JOB_ROUTES: Record<string, string> = {
   Editing: 'editor',
 };
 
-/** Jobs without their own section use the general person page (/actor). */
-export function personHref(person: { id: number; name: string; job?: string }): string {
-  const route = (person.job && JOB_ROUTES[person.job]) || 'actor';
-  return `/${route}/${slugify(person.name, person.id)}`;
-}
-
 /** Names with other punctuation or accents carry the id, because the text alone cannot be looked up. */
 export function keywordHref(keyword: { id: number; name: string }): string {
   const simple = /^[a-z0-9 -]+$/i.test(keyword.name);
@@ -72,8 +66,13 @@ const DEPARTMENT_ROUTES: Record<string, string> = {
   Directing: 'director', Writing: 'writer', Production: 'producer', Sound: 'sound', Camera: 'camera', Editing: 'editor',
 };
 
-/** Link for a person found by search, who has a department instead of a job. */
-export function personSearchHref(person: { id: number; name?: string; known_for_department?: string }): string {
-  const route = DEPARTMENT_ROUTES[person.known_for_department || ''] || 'actor';
+/**
+ * The one address of a person: the section they are best known for. The job is
+ * used only when TMDB does not say what that is.
+ */
+export function personHref(person: { id: number; name?: string; job?: string; known_for_department?: string }): string {
+  const route = person.known_for_department
+    ? DEPARTMENT_ROUTES[person.known_for_department] || 'actor'
+    : (person.job && JOB_ROUTES[person.job]) || 'actor';
   return `/${route}/${slugify(person.name, person.id)}`;
 }

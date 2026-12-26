@@ -26,6 +26,8 @@ export function AdsterraAd({
     <html>
       <head>
         <style>
+          /* Same scheme as the page: otherwise browsers paint an empty frame white. */
+          html { color-scheme: dark; }
           body {
             margin: 0;
             padding: 0;
@@ -63,17 +65,16 @@ export function AdsterraAd({
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "rgba(10, 14, 20, 0.4)", // reserved space (prevents CLS)
+        backgroundColor: "var(--color-card)", // reserved space (prevents CLS)
         borderRadius: 8,
       }}
     >
       <iframe
-        title={`Advertisement-${adKey}`}
+        title="Advertisement"
         srcDoc={adHtml}
         width={width}
         height={height}
-        frameBorder="0"
-        scrolling="no"
+        loading="lazy"
         style={{ border: 0, overflow: "hidden" }}
       />
     </div>

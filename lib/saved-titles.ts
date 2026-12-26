@@ -16,6 +16,8 @@ export interface SavedTitle {
 
 const RECENT_LIMIT = 20;
 const SKIPPED_KEY = 'wtw_skippedMovies';
+const CHANGED = 'cinejoy:saved';
+// The names from before the rebrand are kept, so existing lists are not lost.
 const keyOf = (list: SavedList) => `wtw_${list}`;
 
 /** Accepts any title-shaped value, including entries saved by older versions. */
@@ -51,10 +53,30 @@ export function readSaved(list: SavedList): SavedTitle[] {
   }
 }
 
+/** Tells every button and counter on the page that a list changed, also from another tab. */
+export function onSavedChange(run: () => void): () => void {
+  window.addEventListener(CHANGED, run);
+  window.addEventListener('storage', run);
+  return () => {
+    window.removeEventListener(CHANGED, run);
+    window.removeEventListener('storage', run);
+  };
+}
+
+/** The stored text. Comparing it is enough to know whether a list changed. */
+export function savedText(list: SavedList): string {
+  try {
+    return localStorage.getItem(keyOf(list)) || '';
+  } catch {
+    return '';
+  }
+}
+
 /** Returns false when the browser refuses to store data (full or blocked). */
 function write(list: SavedList, titles: SavedTitle[]): boolean {
   try {
     localStorage.setItem(keyOf(list), JSON.stringify(titles));
+    window.dispatchEvent(new Event(CHANGED));
     return true;
   } catch {
     return false;
@@ -75,7 +97,11 @@ export function addRecent(title: SavedTitle): void {
   write('recent', [title, ...others].slice(0, RECENT_LIMIT));
 }
 
-/** Ids of movies skipped in Movie Match. */
+export function clearSaved(list: SavedList): boolean {
+  return write(list, []);
+}
+
+/** Ids of movies skipped in the Movie Picker. */
 export function readSkipped(): number[] {
   try {
     const data: unknown = JSON.parse(localStorage.getItem(SKIPPED_KEY) || '[]');

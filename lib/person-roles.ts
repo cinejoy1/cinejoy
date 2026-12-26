@@ -14,3 +14,8 @@ export function roleOf(credit: { job?: string; character?: string }): PersonRole
   if (/\beditor\b|editing/.test(job)) return 'editor';
   return null;
 }
+
+export const ROLE_NAMES: Record<PersonRole, string> = {
+  actor: 'Acting', director: 'Directing', writer: 'Writing', producer: 'Producing',
+  sound: 'Sound & Music', camera: 'Cinematography', editor: 'Editing',
+};

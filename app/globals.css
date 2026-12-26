@@ -1,110 +1,252 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Cinejoy design tokens. See PHASE_3_DESIGN_SYSTEM.md.
+   Use the names (bg-card, text-soft, border-line), never raw colors.
+------------------------------------------------------------------- */
 @theme {
-  --animate-scroll-left: scroll-left 90s linear infinite;
-  --animate-scroll-right: scroll-right 90s linear infinite;
+  --color-ink: #050505;       /* page */
+  --color-deep: #0b0d0a;      /* alternate bands, footer */
+  --color-card: #111410;      /* cards, inputs */
+  --color-raised: #171b14;    /* hover, menus, dialogs */
+  --color-line: #252a20;      /* borders */
+  --color-lime: #c6fc16;      /* brand accent */
+  --color-lime-hi: #d8ff52;   /* accent, hover */
+  --color-soft: #a5a5a5;      /* secondary text */
+  --color-mute: #8c8c8c;      /* least important text; #777 is too dark on cards */
+  --color-warn: #ffb454;
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-title), "Title Fallback", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-ctl: 8px;          /* buttons, inputs */
+  --radius-art: 10px;         /* posters, covers */
+  --radius-box: 14px;         /* panels, dialogs */
+
+  --breakpoint-xs: 26rem;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
 }
 
-@keyframes scroll-left {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
+@keyframes shimmer {
+  50% { opacity: 0.45; }
 }
 
-@keyframes scroll-right {
-  0% { transform: translateX(-50%); }
-  100% { transform: translateX(0); }
-}
-
-@layer utilities {
-  .pause-animation {
-    animation-play-state: paused;
+@layer base {
+  html {
+    background: var(--color-ink);
+    scrollbar-color: var(--color-line) var(--color-ink);
+    scroll-padding-top: 5.5rem;
   }
-
-  .custom-scrollbar::-webkit-scrollbar {
-    height: 6px;
-    width: 6px;
+  body {
+    background: var(--color-ink);
+    color: #fff;
+    /* Room for the bottom bar on phones. */
+    padding-bottom: calc(3.75rem + env(safe-area-inset-bottom));
   }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: #0F0F1A;
-    border-radius: 8px;
+  @media (width >= 64rem) {
+    body { padding-bottom: 0; }
   }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #1F2937;
-    border-radius: 8px;
+  /* The page behind an open dialog must not scroll. */
+  html:has(dialog[open]) { overflow: hidden; }
+  button, summary, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 3px;
+    border-radius: 4px;
   }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #be1818;
+  ::selection { background: var(--color-lime); color: var(--color-ink); }
+  img { background-color: var(--color-card); }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
   }
-}
-
-@keyframes slow-zoom {
-  0% {
-    transform: scale(1);
-  }
-  100% {
-    transform: scale(1.1);
-  }
-}
-
-@keyframes scroll-down {
-  0% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(8px);
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-.animate-slow-zoom {
-  animation: slow-zoom 20s ease-out forwards;
+/* Titles: a slightly wide, heavy cut, like a film title card. */
+/* Arial, scaled to the width of the title font, so titles do not wrap differently when it arrives. */
+@font-face {
+  font-family: "Title Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Arial");
+  font-weight: 100 900;
+  size-adjust: 114%;
+  ascent-override: 77%;
+  descent-override: 18.4%;
+  line-gap-override: 0%;
 }
 
-.animate-scroll-down {
-  animation: scroll-down 1.5s ease-in-out infinite;
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-stretch: 112%;
+  letter-spacing: -0.022em;
+  line-height: 1.06;
+  text-wrap: balance;
 }
 
-
-/* Hide scrollbar for Chrome, Safari and Opera */
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
+@utility wrap {
+  width: 100%;
+  max-width: 85rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
 }
 
-/* Hide scrollbar for IE, Edge and Firefox */
-.scrollbar-hide {
-  -ms-overflow-style: none;
+/* Space between page sections. */
+@utility section {
+  padding-block: clamp(2rem, 4.5vw, 3.5rem);
+}
+
+/* Facts in a row, such as "2010 / 2h 28m". A slash is never left at the start of a line. */
+@utility facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.25rem;
+  margin-left: -1.5rem;
+  clip-path: inset(0 0 0 1.5rem);
+  & > * {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+  & > *::before {
+    content: "/";
+    position: absolute;
+    left: 0.6rem;
+    font-weight: 400;
+    color: rgb(255 255 255 / 0.35);
+  }
+}
+
+/* The large outlined numbers of a top 10. */
+@utility rank-number {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.74;
+  letter-spacing: -0.08em;
+  color: var(--color-ink);
+  -webkit-text-stroke: 4px var(--color-lime);
+  paint-order: stroke fill;
+  user-select: none;
+}
+@utility no-bar {
   scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }
 
-@keyframes slow-zoom {
-  0% {
-    transform: scale(1);
-  }
-  100% {
-    transform: scale(1.1);
-  }
-}
-
-.animate-slow-zoom {
-  animation: slow-zoom 20s ease-out forwards;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 0.3;
-  }
-  50% {
-    opacity: 0.6;
+@utility poster-grid {
+  display: grid;
+  gap: 1.5rem 0.875rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(9rem, 42vw), 1fr));
+  @media (width >= 48rem) {
+    gap: 2rem 1.125rem;
+    grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
   }
 }
 
-.animate-pulse {
-  animation: pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+@utility field {
+  height: 2.75rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-ctl);
+  background-color: var(--color-card);
+  color: #fff;
+  font-size: 1rem;
+  transition: border-color 150ms;
+  &:hover { border-color: #3d4535; }
+  &:focus { outline: none; border-color: var(--color-lime); }
+  &::placeholder { color: var(--color-mute); }
 }
 
-.delay-1000 {
-  animation-delay: 1s;
+/* Native drop-down with our own arrow. */
+@utility select {
+  appearance: none;
+  padding-inline: 0.875rem 2.25rem;
+  font-size: 0.875rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23a5a5a5' stroke-width='2'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  & option { background: var(--color-raised); color: #fff; }
 }
 
+/* ---------------------------------------------------------------- Dialogs */
+dialog.modal {
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  color: #fff;
+}
+dialog.modal::backdrop {
+  background: rgb(0 0 0 / 0.82);
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.modal[open] { animation: rise 180ms ease-out; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(10px); }
+}
 
+/* ----------------------------------------------- Article and list texts
+   The files in /content use plain HTML tags and the few names below. */
+.prose-cj {
+  color: #c9c9c9;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  overflow-wrap: break-word;
+}
+.prose-cj :where(p, ul, ol, blockquote, .table-wrap) { margin-block: 1.25rem; }
+.prose-cj :where(h2, h3, h4) {
+  color: #fff;
+  font-family: var(--font-display);
+  font-stretch: 108%;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.prose-cj h2 { font-size: clamp(1.4rem, 2.6vw, 1.75rem); margin: 3rem 0 1rem; }
+.prose-cj h3, .prose-cj h4 { font-size: 1.125rem; margin: 2rem 0 0.75rem; }
+.prose-cj :where(strong, .name) { color: #fff; font-weight: 600; }
+.prose-cj a { color: var(--color-lime); text-decoration: underline; text-underline-offset: 3px; }
+.prose-cj a:hover { color: var(--color-lime-hi); }
+.prose-cj .lead { color: #e6e6e6; font-size: 1.1875rem; line-height: 1.65; margin-top: 0; }
+.prose-cj ul { list-style: disc; padding-left: 1.25rem; }
+.prose-cj ol { list-style: decimal; padding-left: 1.25rem; }
+.prose-cj li { margin-block: 0.4rem; }
+.prose-cj li::marker { color: var(--color-lime); }
+.prose-cj .accent { color: var(--color-lime); font-weight: 600; }
+.prose-cj img { width: 100%; height: auto; border-radius: var(--radius-art); }
+.prose-cj .media, .prose-cj figure { margin-block: 2.25rem; }
+.prose-cj .media img { aspect-ratio: 16 / 9; object-fit: cover; }
+.prose-cj .caption, .prose-cj figcaption { color: var(--color-mute); font-size: 0.875rem; line-height: 1.5; margin: 0.625rem 0 0; }
+.prose-cj .video { margin-block: 2.25rem; }
+.prose-cj iframe { width: 100%; height: 100%; border: 0; border-radius: var(--radius-art); }
+.prose-cj .callout { background: var(--color-card); border: 1px solid var(--color-line); border-radius: var(--radius-box); padding: 1.25rem 1.5rem; margin-block: 2.25rem; font-size: 0.9875rem; }
+.prose-cj .callout > :first-child { margin-top: 0; }
+.prose-cj .callout > :last-child { margin-bottom: 0; }
+.prose-cj .callout ul { list-style: none; padding-left: 0; }
+.prose-cj .callout .row { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--color-line); padding-bottom: 0.4rem; }
+.prose-cj .callout .row:last-child { border-bottom: 0; }
+.prose-cj .columns { display: grid; gap: 1rem; margin-block: 2.25rem; }
+.prose-cj .columns > * { margin: 0; }
+.prose-cj .people { display: grid; gap: 1.25rem 1rem; grid-template-columns: repeat(2, 1fr); margin-block: 2.25rem; text-align: center; }
+.prose-cj .people p { margin: 0; font-size: 0.875rem; line-height: 1.45; }
+.prose-cj .avatar { width: 6rem; height: 6rem; border-radius: 999px; object-fit: cover; margin: 0 auto 0.625rem; }
+@media (width >= 48rem) {
+  .prose-cj .columns { grid-template-columns: repeat(2, 1fr); }
+  .prose-cj .people { grid-template-columns: repeat(4, 1fr); }
+}
+.prose-cj .quote, .prose-cj blockquote { border-left: 3px solid var(--color-lime); padding-left: 1.25rem; font-style: italic; color: #e6e6e6; }
+.prose-cj .fine, .prose-cj blockquote footer { color: var(--color-mute); font-size: 0.875rem; font-style: normal; margin-block: 0.25rem; }
+.prose-cj .table-wrap { overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--radius-box); }
+.prose-cj table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+.prose-cj th { background: var(--color-raised); color: #fff; font-weight: 600; text-align: left; white-space: nowrap; }
+.prose-cj :where(th, td) { padding: 0.7rem 1rem; vertical-align: top; }
+.prose-cj tbody tr { border-top: 1px solid var(--color-line); }
+.prose-cj .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.prose-cj .chip { border: 1px solid var(--color-line); border-radius: 999px; padding: 0.15rem 0.75rem; font-size: 0.875rem; }
+.prose-cj .credits { border-top: 1px solid var(--color-line); margin-top: 3rem; padding-top: 1.25rem; }

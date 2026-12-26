@@ -22,13 +22,12 @@ const nextConfig: NextConfig = {
     // A TMDB image address always shows the same picture, so resized copies can be kept.
     minimumCacheTTL: 31 * 24 * 3600,
   },
-  transpilePackages: ['motion'],
   async headers() {
     return [
       { source: '/:path*', headers: SECURITY_HEADERS },
       {
         // File names here do not change with their content, so they cannot be kept forever.
-        source: '/img/:path*',
+        source: '/:folder(img|brand)/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
       },
     ];

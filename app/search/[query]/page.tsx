@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
-import SearchView from '@/components/SearchView';
+import SearchView from '@/components/search/SearchView';
+import { contentIndex } from '@/lib/content';
+import { searchContent } from '@/lib/content-search';
 import { pageMetadata } from '@/lib/metadata';
 
 type Props = { params: Promise<{ query: string }> };
@@ -18,7 +20,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const query = await readQuery(props);
   return pageMetadata({
     title: `Search: ${query}`,
-    description: `Movies, TV shows and people matching "${query}".`,
+    description: `Movies, TV shows, people, collections and articles matching "${query}".`,
     path: `/search/${encodeURIComponent(query)}`,
     index: false,
   });
@@ -26,5 +28,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function SearchResultsPage(props: Props) {
   const query = await readQuery(props);
-  return <SearchView key={query} query={query} />;
+  // The search texts stay on the server.
+  const hits = searchContent(contentIndex, query).map(({ kind, title, href, image, detail }) => ({ kind, title, href, image, detail }));
+  return <SearchView key={query} query={query} hits={hits} />;
 }

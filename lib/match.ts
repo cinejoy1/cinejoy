@@ -1,155 +1,124 @@
-// Questions of the Movie Match quiz, and what each answer means for the search.
+// The Movie Picker: its questions, and what every answer means for the search.
+// Used by the page and, to check what it receives, by the server.
+import { findGenre, genresFor } from './genres';
+import type { MediaType } from './tmdb-types';
+
+export const QUESTION_IDS = ['type', 'genre', 'mood', 'era', 'time', 'fame'] as const;
+export type QuestionId = (typeof QUESTION_IDS)[number];
+export type Answers = Partial<Record<QuestionId, string>>;
+
+export interface Option {
+  value: string;
+  label: string;
+  detail?: string;
+}
 
 export interface Question {
-  id: string;
+  id: QuestionId;
   text: string;
-  options: { label: string; value: string }[];
+  /** Shown on the button that leaves the question open. */
+  skip: string;
+  options: Option[];
 }
 
-export const CORE_QUESTIONS: Question[] = [
-  {
-    id: 'genre',
-    text: 'What vibe are you looking for?',
-    options: [
-      { label: 'Action Packed', value: 'action' },
-      { label: 'Comedy Gold', value: 'comedy' },
-      { label: 'Deep Drama', value: 'drama' },
-      { label: 'Sci-Fi Adventure', value: 'sci-fi' },
-      { label: 'Romantic', value: 'romance' },
-      { label: 'Thrilling', value: 'thriller' },
-      { label: 'Animated Fun', value: 'animation' },
-    ],
-  },
-  {
-    id: 'time',
-    text: 'How much time do you have?',
-    options: [
-      { label: 'Quick Watch', value: 'quick' },
-      { label: 'Standard Length', value: 'standard' },
-      { label: 'A Long Story', value: 'long' },
-      { label: 'Epic Journey', value: 'epic' },
-    ],
-  },
-  {
-    id: 'era',
-    text: 'What era of movies?',
-    options: [
-      { label: 'Classic', value: 'classic' },
-      { label: 'Golden Age (80s-90s)', value: 'golden age' },
-      { label: 'Modern (00s-10s)', value: 'modern' },
-      { label: 'New Releases', value: 'new releases' },
-    ],
-  },
-  {
-    id: 'mood',
-    text: 'How do you want to feel?',
-    options: [
-      { label: 'Energetic', value: 'energetic' },
-      { label: 'Happy', value: 'happy' },
-      { label: 'Intense', value: 'intense' },
-      { label: 'Nostalgic', value: 'nostalgic' },
-    ],
-  },
-  {
-    id: 'pacing',
-    text: 'What pacing do you prefer?',
-    options: [
-      { label: 'Fast-paced', value: 'fast-paced' },
-      { label: 'Standard', value: 'standard' },
-      { label: 'Slow-burn', value: 'slow-burn' },
-    ],
-  },
-];
+/** A feeling, as the genres that usually give it. */
+export const MOODS: Record<string, { label: string; detail: string; movie: number[]; tv: number[] }> = {
+  laugh: { label: 'Make me laugh', detail: 'Light and funny', movie: [35], tv: [35] },
+  thrill: { label: 'Keep me on edge', detail: 'Tension and danger', movie: [53, 27, 80], tv: [80, 9648] },
+  think: { label: 'Make me think', detail: 'Ideas and mysteries', movie: [9648, 878, 99], tv: [9648, 10765, 99] },
+  move: { label: 'Move me', detail: 'Something with heart', movie: [18, 10749], tv: [18] },
+  adventure: { label: 'Take me away', detail: 'Big worlds and action', movie: [12, 28, 14], tv: [10759, 10765] },
+  cozy: { label: 'Something cozy', detail: 'Easy for everyone', movie: [10751, 16, 10749], tv: [10751, 16, 35] },
+};
 
-export const DEEP_QUESTIONS: Question[] = [
-  { id: 'deep_setting', text: 'Where should the story primarily take place?', options: [{ label: 'Space or Future', value: 'sci-fi' }, { label: 'Real World', value: 'drama' }, { label: 'Fantasy Realm', value: 'fantasy' }, { label: 'Historical Setting', value: 'classic' }] },
-  { id: 'deep_protagonist', text: 'What kind of protagonist do you prefer?', options: [{ label: 'Underdog', value: 'happy' }, { label: 'Anti-hero', value: 'dark' }, { label: 'Ensemble Cast', value: 'standard' }, { label: 'Chosen One', value: 'action' }] },
-  { id: 'deep_ending', text: 'How do you want it to end?', options: [{ label: 'Neatly Resolved', value: 'happy' }, { label: 'Ambiguous', value: 'thriller' }, { label: 'Twist Ending', value: 'thriller' }, { label: 'Tragic but Beautiful', value: 'drama' }] },
-  { id: 'deep_visuals', text: 'What visual style catches your eye?', options: [{ label: 'Bright and Colorful', value: 'happy' }, { label: 'Dark and Gritty', value: 'dark' }, { label: 'Visually Stunning', value: 'sci-fi' }, { label: 'Grounded and Realistic', value: 'drama' }] },
-  { id: 'deep_stakes', text: 'What should be at stake?', options: [{ label: 'The Entire World', value: 'action' }, { label: 'Personal Relationships', value: 'romance' }, { label: 'Survival', value: 'thriller' }, { label: 'Discovering the Truth', value: 'drama' }] },
-  { id: 'deep_focus', text: 'What should the movie focus on more?', options: [{ label: 'Heart-pumping Action', value: 'action' }, { label: 'Deep Character Study', value: 'drama' }, { label: 'Mind-bending Plot', value: 'sci-fi' }, { label: 'Laughs and Jokes', value: 'comedy' }] },
-  { id: 'deep_indie', text: 'Blockbuster or Indie?', options: [{ label: 'Huge Blockbuster', value: 'action' }, { label: 'Hidden Indie Gem', value: 'drama' }, { label: 'Critical Darling', value: 'drama' }, { label: 'Cult Classic', value: 'horror' }] },
-  { id: 'deep_suspense', text: 'How do you like your suspense?', options: [{ label: 'Jump Scares', value: 'horror' }, { label: 'Psychological Tension', value: 'thriller' }, { label: 'Action Sequences', value: 'action' }, { label: 'Slow Reveal', value: 'drama' }] },
-  { id: 'deep_world', text: 'Which world to explore?', options: [{ label: 'Earth Cityscapes', value: 'action' }, { label: 'Alien Planets', value: 'sci-fi' }, { label: 'Ancient Times', value: 'classic' }, { label: 'Magical Kingdoms', value: 'fantasy' }] },
-  { id: 'deep_hero', text: 'Capabilities of the hero?', options: [{ label: 'Superpowered', value: 'sci-fi' }, { label: 'Highly Trained', value: 'action' }, { label: 'Everyday Person', value: 'drama' }, { label: 'Flawed Survivalist', value: 'thriller' }] },
-  { id: 'deep_villain', text: 'What makes a great villain?', options: [{ label: 'Relatable Motives', value: 'drama' }, { label: 'Pure Evil', value: 'horror' }, { label: 'Corporate Greed', value: 'thriller' }, { label: 'Comical Buffoon', value: 'comedy' }] },
-  { id: 'deep_music', text: 'The ideal soundtrack?', options: [{ label: 'Epic Orchestral', value: 'action' }, { label: 'Pop Anthems', value: 'happy' }, { label: 'Eerie Synths', value: 'sci-fi' }, { label: 'Classical or Jazz', value: 'drama' }] },
-  { id: 'deep_humor', text: 'What is your sense of humor?', options: [{ label: 'Slapstick', value: 'comedy' }, { label: 'Dry and Witty', value: 'drama' }, { label: 'Dark Humor', value: 'intense' }, { label: 'Goofy Parody', value: 'comedy' }] },
-  { id: 'deep_violence', text: 'Level of action intensity?', options: [{ label: 'Clean and PG-13', value: 'standard' }, { label: 'Gritty and Gory', value: 'intense' }, { label: 'Stylized Violence', value: 'action' }, { label: 'No Violence', value: 'happy' }] },
-  { id: 'deep_dialogue', text: 'Dialogue or Action?', options: [{ label: 'Lots of Witty Banter', value: 'comedy' }, { label: 'Deep Monologues', value: 'drama' }, { label: 'Show, Don\'t Tell', value: 'thriller' }, { label: 'Explosions Speaking', value: 'action' }] },
-  { id: 'deep_tropes', text: 'Favorite story trope?', options: [{ label: 'Enemies to Lovers', value: 'romance' }, { label: 'The Chosen One', value: 'fantasy' }, { label: 'Whodunit Mystery', value: 'thriller' }, { label: 'Fish out of Water', value: 'comedy' }] },
-  { id: 'deep_based_on', text: 'Source material?', options: [{ label: 'Based on a True Story', value: 'drama' }, { label: 'Book Adaptation', value: 'standard' }, { label: 'Comic Book', value: 'action' }, { label: 'Completely Original', value: 'indie' }] },
-  { id: 'deep_color', text: 'Dominant color palette?', options: [{ label: 'Neon Cyberpunk', value: 'sci-fi' }, { label: 'Washed-out Muted', value: 'dark' }, { label: 'Warm and Golden', value: 'happy' }, { label: 'Cold Blues', value: 'thriller' }] },
-  { id: 'deep_magic', text: 'Level of Magic/Tech?', options: [{ label: 'Hard Sci-Fi', value: 'sci-fi' }, { label: 'High Fantasy Magic', value: 'fantasy' }, { label: 'Slightly Supernatural', value: 'thriller' }, { label: 'Completely Grounded', value: 'drama' }] },
-  { id: 'deep_family', text: 'Who are you watching with?', options: [{ label: 'Family Friendly', value: 'animation' }, { label: 'Mature Audiences', value: 'dark' }, { label: 'Date Night', value: 'romance' }, { label: 'Just Me', value: 'standard' }] },
-  { id: 'deep_animation', text: 'Animation style preferences?', options: [{ label: 'Classic 2D', value: 'animation' }, { label: 'Cutting-edge 3D', value: 'animation' }, { label: 'Stop Motion', value: 'animation' }, { label: 'Live Action Only', value: 'standard' }] },
-  { id: 'deep_tech', text: 'Favorite futuristic setting?', options: [{ label: 'Dystopian AI', value: 'sci-fi' }, { label: 'Utopian Space Trek', value: 'sci-fi' }, { label: 'Cyberpunk Streets', value: 'action' }, { label: 'Not futuristic', value: 'standard' }] },
-  { id: 'deep_plot', text: 'Plot structure preference?', options: [{ label: 'Straightforward Linear', value: 'action' }, { label: 'Mind-bending Timeline', value: 'sci-fi' }, { label: 'Multiple Intersecting Stories', value: 'drama' }, { label: 'Anthology format', value: 'indie' }] },
-  { id: 'deep_leads', text: 'Number of leading characters?', options: [{ label: 'A Lone Wolf', value: 'action' }, { label: 'A Dynamic Duo', value: 'comedy' }, { label: 'A Love Triangle', value: 'romance' }, { label: 'A Massive Ensemble', value: 'standard' }] },
-  { id: 'deep_emotion', text: 'Which emotion do you want to feel?', options: [{ label: 'A good cry', value: 'drama' }, { label: 'Adrenaline rush', value: 'action' }, { label: 'Belly laughs', value: 'comedy' }, { label: 'Paranoia', value: 'thriller' }] },
-  { id: 'deep_budget', text: 'You prefer movies that look...', options: [{ label: 'Extremely Expensive', value: 'action' }, { label: 'Rough and Raw', value: 'indie' }, { label: 'Period Accurate', value: 'drama' }, { label: 'Doesn\'t matter', value: 'standard' }] },
-  { id: 'deep_subtitles', text: 'Are subtitles okay?', options: [{ label: 'Yes, love foreign films', value: 'drama' }, { label: 'Only if dubbed', value: 'standard' }, { label: 'Prefer English original', value: 'standard' }, { label: 'Any language is fine', value: 'indie' }] },
-  { id: 'deep_creatures', text: 'Monsters or Humans?', options: [{ label: 'Giant Monsters', value: 'sci-fi' }, { label: 'Vampires/Zombies', value: 'horror' }, { label: 'Animals/Pets', value: 'happy' }, { label: 'Just humans', value: 'drama' }] },
-  { id: 'deep_weather', text: 'Preferred weather setting?', options: [{ label: 'Sunny Beach', value: 'comedy' }, { label: 'Dark and Rainy', value: 'thriller' }, { label: 'Snowy Isolation', value: 'horror' }, { label: 'Outer Space Void', value: 'sci-fi' }] },
-  { id: 'deep_sports', text: 'Is sports/competition appealing?', options: [{ label: 'Yes, sports drama', value: 'drama' }, { label: 'Martial Arts Tournament', value: 'action' }, { label: 'E-Sports/Gaming', value: 'sci-fi' }, { label: 'Not really', value: 'standard' }] },
-];
-
-export interface Answer {
-  id: string;
-  value: string;
+interface Era {
+  label: string;
+  detail?: string;
+  from?: number;
+  to?: number;
 }
 
-export interface MatchFilters {
-  /** Genre every suggestion must have. */
-  genre: number | null;
-  /** Genres that move a suggestion up, without being required. */
-  boosts: number[];
-  preferOlder: boolean;
-  yearMin: number | null;
-  yearMax: number | null;
-  runtimeMin: number | null;
-  runtimeMax: number | null;
+export const ERAS: Record<string, Era> = {
+  new: { label: 'The last two years', from: new Date().getFullYear() - 1 },
+  recent: { label: '2010 or later', from: 2010 },
+  millennium: { label: '1990s and 2000s', from: 1990, to: 2009 },
+  classic: { label: 'Before 1990', to: 1989 },
+};
+
+export const TIMES: Record<MediaType, Record<string, { label: string; detail: string; min?: number; max?: number; miniseries?: boolean }>> = {
+  movie: {
+    short: { label: 'Under 1h 40m', detail: 'A quick one', max: 100 },
+    medium: { label: 'About two hours', detail: '1h 30m to 2h 10m', min: 90, max: 130 },
+    long: { label: 'All evening', detail: 'More than 2h 10m', min: 130 },
+  },
+  tv: {
+    short: { label: 'Short episodes', detail: 'Up to 35 minutes', max: 35 },
+    long: { label: 'Long episodes', detail: '40 minutes or more', min: 40 },
+    mini: { label: 'A miniseries', detail: 'One story that ends', miniseries: true },
+  },
+};
+
+export const FAME: Record<string, { label: string; detail: string }> = {
+  known: { label: 'Something well known', detail: 'Many people have rated it' },
+  hidden: { label: 'A lesser-known pick', detail: 'Rated well, by fewer people' },
+};
+
+const toOptions = (entries: Record<string, { label: string; detail?: string }>): Option[] =>
+  Object.entries(entries).map(([value, { label, detail }]) => ({ value, label, detail }));
+
+/** The questions for the answers so far: genres and length depend on the type. */
+export function questionsFor(answers: Answers): Question[] {
+  const type = answers.type === 'movie' || answers.type === 'tv' ? answers.type : null;
+  const genres = genresFor(type || 'all').filter(({ slug, movie, tv }) => !['tv-movie', 'news', 'talk', 'soap'].includes(slug) && (type || (movie && tv)));
+  return [
+    { id: 'type', text: 'A movie or a TV show?', skip: 'Either is fine', options: [
+      { value: 'movie', label: 'A movie', detail: 'One sitting' }, { value: 'tv', label: 'A TV show', detail: 'Something to follow' },
+    ] },
+    { id: 'mood', text: 'How do you want to feel?', skip: 'No preference', options: toOptions(MOODS) },
+    { id: 'genre', text: 'Any genre in mind?', skip: 'Any genre', options: genres.map(({ slug, name }) => ({ value: slug, label: name })) },
+    { id: 'era', text: 'From which years?', skip: 'Any year', options: toOptions(ERAS) },
+    // Movies and episodes are measured differently, so this needs a type.
+    ...(type ? [{ id: 'time' as const, text: type === 'tv' ? 'What kind of show fits your time?' : 'How much time do you have?', skip: 'It does not matter', options: toOptions(TIMES[type]) }] : []),
+    { id: 'fame', text: 'A big name or a quiet find?', skip: 'Both are fine', options: toOptions(FAME) },
+  ];
 }
 
-const GENRE_IDS: Record<string, number> = {
-  action: 28, comedy: 35, drama: 18, horror: 27, 'sci-fi': 878, romance: 10749, thriller: 53, animation: 16, fantasy: 14,
-};
-
-// Answers about feeling and pace. They only change the order of the suggestions.
-const BOOSTS: Record<string, number[]> = {
-  energetic: [28, 12],
-  happy: [35, 10751],
-  intense: [53, 80],
-  dark: [53, 27],
-  'fast-paced': [28, 53],
-  'slow-burn': [18, 9648],
-  indie: [18],
-};
-
-const RUNTIMES: Record<string, [number | null, number | null]> = {
-  quick: [null, 95], standard: [90, 120], long: [120, 150], epic: [150, null],
-};
-
-const ERAS: Record<string, [number, number | null]> = {
-  classic: [1950, 1979], 'golden age': [1980, 1999], modern: [2000, 2019], 'new releases': [2020, null],
-};
-
-export function buildFilters(answers: Answer[]): MatchFilters {
-  const answerTo = (id: string) => answers.find((answer) => answer.id === id)?.value || '';
-  const [runtimeMin, runtimeMax] = RUNTIMES[answerTo('time')] || [null, null];
-  const [yearMin, yearMax] = ERAS[answerTo('era')] || [null, null];
-  const genre = GENRE_IDS[answerTo('genre')] ?? null;
-  // Length and era come only from their own questions, so a later answer such as
-  // "Standard" pacing can no longer change them.
-  const boosts = answers
-    .filter(({ id }) => !['genre', 'time', 'era'].includes(id))
-    .flatMap(({ value }) => BOOSTS[value] || (GENRE_IDS[value] ? [GENRE_IDS[value]] : []));
-  return { genre, boosts, preferOlder: answers.some(({ id, value }) => value === 'nostalgic' || (id !== 'era' && value === 'classic')), yearMin, yearMax, runtimeMin, runtimeMax };
+/** Keeps only answers that are offered. Anything else in the address or request is dropped. */
+export function readAnswers(get: (id: QuestionId) => unknown): Answers {
+  const answers: Answers = {};
+  for (const id of QUESTION_IDS) {
+    const value = get(id);
+    const question = questionsFor(answers).find((entry) => entry.id === id);
+    if (typeof value === 'string' && question?.options.some((option) => option.value === value)) answers[id] = value;
+  }
+  return answers;
 }
 
-/** True when the answer is one of the options we offer. */
-export function isKnownAnswer(answer: Answer): boolean {
-  return [...CORE_QUESTIONS, ...DEEP_QUESTIONS].some(
-    ({ id, options }) => id === answer?.id && options.some(({ value }) => value === answer.value),
-  );
+export const labelOf = (id: QuestionId, answers: Answers) =>
+  questionsFor(answers).find((question) => question.id === id)?.options.find(({ value }) => value === answers[id])?.label || '';
+
+/** TMDB search values for one type. null when the chosen genre does not exist for it. */
+export function searchFor(answers: Answers, type: MediaType) {
+  const genre = answers.genre ? findGenre(answers.genre)?.[type] : undefined;
+  if (genre === null) return null;
+  const era: Partial<Era> = answers.era ? ERAS[answers.era] : {};
+  const time = answers.time && answers.type === type ? TIMES[type][answers.time] : undefined;
+  const mood = answers.mood ? MOODS[answers.mood][type] : [];
+  const tv = type === 'tv';
+  // TV shows get far fewer votes than movies.
+  const votes = answers.fame === 'known' ? { min: tv ? 1000 : 4000 } : answers.fame === 'hidden' ? { min: tv ? 60 : 150, max: tv ? 400 : 1200 } : { min: tv ? 150 : 500 };
+  const date = tv ? 'first_air_date' : 'primary_release_date';
+  return {
+    // TMDB cannot combine "this genre" with "one of these", so a chosen genre comes first and the mood then decides the order.
+    with_genres: genre || mood.join('|'),
+    [`${date}.gte`]: era.from && `${era.from}-01-01`,
+    [`${date}.lte`]: era.to && `${era.to}-12-31`,
+    'with_runtime.gte': time?.min ?? (time?.max ? 10 : undefined),
+    'with_runtime.lte': time?.max,
+    with_type: time?.miniseries ? 2 : undefined,
+    'vote_count.gte': votes.min,
+    'vote_count.lte': votes.max,
+    'vote_average.gte': answers.fame === 'hidden' ? 6.8 : 5.8,
+    sort_by: 'popularity.desc',
+  };
 }
