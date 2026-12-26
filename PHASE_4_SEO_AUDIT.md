@@ -143,7 +143,7 @@ Priority, risk of the change, and approval are at the end of each finding. "Batc
 | Point | Evidence | Solution |
 |---|---|---|
 | 404 pages carry `noindex` and `index, follow` together | HTML of unknown addresses | Remove the second. The 404 status already prevents indexing |
-| `/favicon.ico` returns 404 | Local build | Add it with the logo |
+| `/favicon.ico` returns 404 | Local build | Added with the logo on December 26, 2026 |
 | No RSS feed | `/feed.xml` and `/rss.xml` return 404 | Add one for articles if you want it |
 | Accents break addresses, such as `les-mis-rables` | 2 clear cases in the sitemap | Leave as they are, or change with redirects in Phase 5 |
 | `www` redirects temporarily (307) | Live site | Make it permanent in Vercel |

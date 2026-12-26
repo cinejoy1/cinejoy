@@ -8,7 +8,7 @@ import JsonLd from "@/components/JsonLd";
 import AdsterraPopunder from "@/components/AdsterraPopunder";
 import Script from "next/script";
 import { Fragment } from "react";
-import { SITE_NAME, SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
+import { LOGO_IMAGE, SITE_NAME, SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
 
 // Titles. The width axis gives them their wide, cinematic shape. Their stand-in while the
 // font loads is "Title Fallback" in globals.css, because the automatic one ignores the width.
@@ -54,10 +54,13 @@ export const metadata: Metadata = {
     images: [{ url: SOCIAL_IMAGE, width: 1200, height: 630, alt: SITE_NAME }],
   },
   twitter: { card: 'summary_large_image', title: TITLE, description: DESCRIPTION, images: [SOCIAL_IMAGE] },
-  // TEMPORARY icons until the owner supplies the Cinejoy logo. See components/brand/Logo.tsx.
   icons: {
-    icon: [{ url: '/brand/icon.svg', type: 'image/svg+xml' }, { url: '/brand/icon-192.png', sizes: '192x192', type: 'image/png' }],
-    apple: { url: '/brand/icon-180.png', sizes: '180x180', type: 'image/png' },
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48', type: 'image/x-icon' },
+      { url: '/brand/favicon-96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/brand/favicon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: { url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
   },
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
   category: 'entertainment',
@@ -80,7 +83,7 @@ const structuredData = {
         'query-input': 'required name=search_term_string',
       },
     },
-    { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
+    { '@type': 'Organization', name: SITE_NAME, url: SITE_URL, logo: LOGO_IMAGE },
   ],
 };
 

@@ -126,9 +126,15 @@ Poster grids choose their number of columns by the available width, not by break
 
 ## 7. Logo
 
-The owner's logo was not in the project. Until it arrives, the header and footer show the name as plain text, and the app icon and sharing picture are simple placeholders. To install the logo:
+Installed on December 26, 2026. The owner's original files are in `design/brand/` (not sent to visitors): `logo.png` is the face alone, `cover.png` is the face with the name. Everything below was made from them.
 
-1. Save it as `public/brand/cinejoy-logo.svg` (or a PNG with a transparent background).
-2. Follow the note at the top of `components/brand/Logo.tsx`.
-3. Replace `icon.svg`, `icon-180.png`, `icon-192.png` and `social.png` (1200 × 630) in `public/brand/`.
-4. Compare its green with `--color-lime`.
+| File | Use |
+|---|---|
+| `public/brand/cinejoy-logo.webp` | Header and footer, through `components/brand/Logo.tsx` |
+| `public/favicon.ico`, `public/brand/favicon-96.png` | Browser tab. The three rays are left out, so the face stays readable |
+| `public/brand/favicon-192.png` | Larger icon for browsers and Android |
+| `public/brand/apple-touch-icon.png` | iPhone and iPad home screen, 180 × 180 on black |
+| `public/brand/cinejoy-mark-512.png` | Logo in the structured data for search engines |
+| `public/brand/og-image.jpg` | Sharing picture, 1200 × 630, for pages without their own picture |
+
+If one of these pictures changes later, give the file a new name. Browsers and social networks keep the old copy for a long time.

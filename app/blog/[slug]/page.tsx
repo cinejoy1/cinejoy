@@ -15,7 +15,7 @@ import SectionHeading from '@/components/ui/SectionHeading';
 import { articleCategory, articlesForTags, featuredArticles, findArticle, isoDate, listsForTags, type Article } from '@/lib/content';
 import { breadcrumbs, notFoundMetadata, pageMetadata } from '@/lib/metadata';
 import { getMovie, getTitles } from '@/lib/server/tmdb';
-import { SITE_NAME, SITE_URL } from '@/lib/site';
+import { LOGO_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site';
 import type { Movie } from '@/lib/tmdb-types';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -86,7 +86,7 @@ export default async function BlogPostPage({ params }: Props) {
           headline: article.title,
           description: article.seoDescription || article.excerpt,
           author: { '@type': article.author === SITE_NAME ? 'Organization' : 'Person', name: article.author },
-          publisher: { '@type': 'Organization', name: SITE_NAME },
+          publisher: { '@type': 'Organization', name: SITE_NAME, logo: LOGO_IMAGE },
           image: `${SITE_URL}${article.coverImage}`,
           datePublished: isoDate(article.date),
         }}

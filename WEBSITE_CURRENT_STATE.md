@@ -10,7 +10,7 @@ Updated December 25, 2026, after the Phase 4 audit. **The live site still runs t
 
 | Item | Current state |
 |---|---|
-| Brand | Cinejoy, with a dark design and lime accent. The logo file is still missing |
+| Brand | Cinejoy, with a dark design and lime accent. The owner's logo, app icons and sharing picture were installed on December 26, 2026 |
 | Live site | https://flixtor.plus, hosted on Vercel; Cloudflare handles DNS only |
 | Planned domains | `cinejoy.media` does not exist in public DNS. `cinejoy.pk` shows an existing streaming site named Cinejoy; its owner is not confirmed |
 | Framework | Next.js 15.5.31, React 19.2.6, TypeScript 5.9.3, Tailwind CSS 4.3.5 |

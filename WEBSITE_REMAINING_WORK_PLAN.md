@@ -59,7 +59,6 @@ The redesign is finished; see `PHASE_3_IMPLEMENTATION_REPORT.md`.
 
 | Task | Depends on |
 |---|---|
-| Install the Cinejoy logo, app icons and sharing picture | Logo file from the owner |
 | Approve the design and a commit of Phase 3 | Owner |
 | Read and approve the rewritten articles and collections (signed "Cinejoy") | Owner |
 | "Where to Watch" with real offers. The hidden section is ready; TMDB requires attribution for this data | D-1 |

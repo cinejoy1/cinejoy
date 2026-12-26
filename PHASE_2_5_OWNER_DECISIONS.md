@@ -104,7 +104,7 @@ You have approved Cloudflare as the CDN. This decision is only about **when** to
 
 ## Other things I need from you
 
-- **The Cinejoy logo file.** It is not in the project folder, and the exact lime green must come from it. Needed for Phase 3.
+- ~~The Cinejoy logo file.~~ Received and installed on December 26, 2026.
 - **Your Vercel plan.** The free Hobby plan is for [personal or non-commercial use only](https://vercel.com/legal/terms). A site that earns from ads probably does not qualify. Check with Vercel if you are on Hobby.
 - **What `cinejoy.pk` should do:** forward to `cinejoy.media`, or be its own site? Two sites with the same content compete in search results. Recommendation: forward it. Not needed until the domain move.
 
