@@ -6,7 +6,7 @@ December 25, 2026. These decisions are yours. **Nothing in the "Recommendation" 
 
 | # | Decision | Needed before | Status |
 |---|---|---|---|
-| 1 | Watch Now links | Deployment (recommended) and Phase 3 | **Open** |
+| 1 | Watch Now links | Deployment (recommended) and Phase 3 | **Decided December 26, 2026: keep `play.flixtor.plus`** |
 | 2 | Advertising | Phase 3 | **Open** |
 | 3 | Nick Reiner list | Deployment (recommended) | **Open** |
 | 4 | Contact form | Turning the form on | **Open** |

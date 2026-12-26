@@ -8,7 +8,7 @@ interface AdsterraAdProps {
   className?: string;
 }
 
-const NEW_BANNER_KEY = "e90978e45f95d0a3b472888c14c8f6c6";
+const NEW_BANNER_KEY = "4a67f2e13f5592cdc98ba906968b5b26";
 
 export function AdsterraAd({
   adKey = NEW_BANNER_KEY,
@@ -49,7 +49,7 @@ export function AdsterraAd({
             'params' : {}
           };
         </script>
-        <script type="text/javascript" src="${scriptSrc}"></script>
+        <script data-cfasync="false" src="${scriptSrc}"></script>
       </body>
     </html>
   `;

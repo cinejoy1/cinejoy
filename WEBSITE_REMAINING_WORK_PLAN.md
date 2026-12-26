@@ -10,8 +10,8 @@ Options and details are in `PHASE_2_5_OWNER_DECISIONS.md`, which numbers them 1 
 
 | # | Decision | Recommendation | Blocks |
 |---|---|---|---|
-| D-1 | Keep "Watch Now" links to `play.flixtor.plus`? | Replace them with "Where to watch" links to legal services, unless you hold rights to the streams | 4.4 |
-| D-2 | Which ads stay? | Remove the popunder and the unused content locker; keep a few labelled, fixed-size banners | 4.6 |
+| D-1 | **Decided December 26, 2026: keep them.** Keep "Watch Now" links to `play.flixtor.plus`? | Replace them with "Where to watch" links to legal services, unless you hold rights to the streams | 4.4 |
+| D-2 | **Partly decided December 26, 2026: the owner supplied new codes for the 300 × 250 banner and the popunder, so both stay.** Open: the unused content locker. Which ads stay? | Remove the popunder and the unused content locker; keep a few labelled, fixed-size banners | 4.6 |
 | D-3 | How will you add lists and articles? | Option A below is built, because every option needs these files. Decide whether you also want a browser editor (B) | Browser editor |
 | D-5 | Keep the Nick Reiner list? | Unpublish it until a person has reviewed its claims and sources | Promotion of this list |
 | D-6 | Where should contact messages go, and through which service? | Resend, which the form already supports | Contact form |
@@ -22,7 +22,7 @@ Options and details are in `PHASE_2_5_OWNER_DECISIONS.md`, which numbers them 1 
 
 | # | Decision | Recommendation | Blocks |
 |---|---|---|---|
-| D-9 | Who owns `cinejoy.media` and `cinejoy.pk`? | Settle this before more brand work: one is not in DNS, the other shows an existing streaming site | Phase 5 and the brand |
+| D-9 | Who owns `cinejoy.pk`? (`cinejoy.media` is settled: it is live) | Settle this before using it: it shows an existing streaming site | Phase 5 and the brand |
 | D-10 | When to deploy? | After batch 1 of Phase 4, on the current domain. The live site has serious indexing faults | All search gains |
 | D-11 | Which pages stay out of search? | See `PHASE_4_IMPLEMENTATION_PLAN.md`, section 3 | Batch 2 |
 
@@ -86,7 +86,11 @@ The editorial points in `PHASE_4_SEO_AUDIT.md`, section 7, were mostly handled b
 
 ## Phase 5: Domain and brand move
 
-Move to `cinejoy.media` with `cinejoy.pk` as the second domain: canonical addresses, redirects from `flixtor.plus`, sitemap, Search Console and analytics. Not started. Needs its own plan and approval.
+Move to `cinejoy.media` with `cinejoy.pk` as the second domain: canonical addresses, redirects from `flixtor.plus`, sitemap, Search Console and analytics.
+
+**Done on December 26, 2026, at the owner's request:** all addresses in the code (canonical, sharing, sitemap, robots, structured data, legal pages) use `cinejoy.media`.
+
+**Still open:** permanent redirects from `flixtor.plus` page by page, Search Console, the analytics settings, the player's address and `cinejoy.pk`. Each needs the owner's approval.
 
 An upgrade to Next.js 16 should be planned as a separate task. It may make `components/layout/StartWhenLoaded.tsx` unnecessary.
 

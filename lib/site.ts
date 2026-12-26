@@ -1,5 +1,5 @@
-// The live address. The move to cinejoy.media is a later phase; change it only here.
-export const SITE_URL = 'https://flixtor.plus';
+// The live address. Every canonical link, sharing link, sitemap entry and structured-data link is built from it.
+export const SITE_URL = 'https://cinejoy.media';
 export const SITE_NAME = 'Cinejoy';
 /** The picture shown when a page without its own picture is shared. 1200 x 630. */
 export const SOCIAL_IMAGE = `${SITE_URL}/brand/og-image.jpg`;

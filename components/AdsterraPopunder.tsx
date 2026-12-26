@@ -3,7 +3,7 @@
 
 import { useEffect, useRef } from 'react';
 
-const POPUNDER_SRC = 'https://aarems.org/1/d587c23f8007ca65d84c4e30bd3650a5';
+const POPUNDER_SRC = 'https://aarems.org/1/683e2f9d04a2798c8946e413af925d5c';
 const INITIAL_DELAY_MS = 10 * 1000; // 30 seconds grace period
 const COOLDOWN_MS = 1 * 60 * 1000;  // 3 minutes cooldown
 

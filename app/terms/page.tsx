@@ -12,7 +12,7 @@ export default function TermsPage() {
   return (
     <InfoPage
       title="Terms of Service"
-      updated="December 25, 2026"
+      updated="December 26, 2026"
       intro={<p>By using Cinejoy, you agree to the terms on this page. If you do not agree with them, please do not use the site.</p>}
     >
       <p>Cinejoy is a guide to movies and TV shows. It has no user accounts, and it is free to use.</p>
@@ -25,13 +25,13 @@ export default function TermsPage() {
       <p>Do not use the contact form or search to send spam, abusive material or harmful code. We may block access for anyone who does.</p>
 
       <h2>Movie data and other websites</h2>
-      <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Titles, descriptions, posters, ratings and reviews come from The Movie Database, and we do not claim ownership of them. Some pages link to other websites, including play.flixtor.plus. These terms cover flixtor.plus only.</p>
+      <p>This product uses the TMDB API but is not endorsed or certified by TMDB. Titles, descriptions, posters, ratings and reviews come from The Movie Database, and we do not claim ownership of them. Some pages link to other websites, including play.flixtor.plus. These terms cover cinejoy.media only.</p>
 
       <h2>No warranties</h2>
       <p>The site is provided &quot;as is&quot; and &quot;as available&quot;. Information can be incomplete, out of date or wrong, and the site can be unavailable at times. Lists saved in your browser can be lost, for example when you clear its data.</p>
 
       <h2>Changes</h2>
-      <p>We may change these terms. The date at the top shows the latest version, and it applies when you continue to use flixtor.plus.</p>
+      <p>We may change these terms. The date at the top shows the latest version, and it applies when you continue to use cinejoy.media.</p>
     </InfoPage>
   );
 }

@@ -13,10 +13,10 @@ export default function PrivacyPage() {
   return (
     <InfoPage
       title="Privacy Policy"
-      updated="December 25, 2026"
+      updated="December 26, 2026"
       intro={<p>Cinejoy has no user accounts. You can browse, search and keep a watchlist without telling us who you are.</p>}
     >
-      <p>The site does use outside services for analytics, advertising, trailers and images, and these receive some information about your visit. This page lists them. It covers flixtor.plus only: other websites we link to, including play.flixtor.plus, have their own practices.</p>
+      <p>The site does use outside services for analytics, advertising, trailers and images, and these receive some information about your visit. This page lists them. It covers cinejoy.media only: other websites we link to, including play.flixtor.plus, have their own practices.</p>
 
       <h2>What stays in your browser</h2>
       <p>Your watchlist, favorites, viewing history and the titles you skip in the Movie Picker are saved in your browser&apos;s local storage. Your watchlist, favorites and history are not sent to us. The numbers of skipped titles are sent with each Movie Picker request, only to leave those titles out of the results.</p>

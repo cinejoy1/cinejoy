@@ -11,8 +11,8 @@ Updated December 25, 2026, after the Phase 4 audit. **The live site still runs t
 | Item | Current state |
 |---|---|
 | Brand | Cinejoy, with a dark design and lime accent. The owner's logo, app icons and sharing picture were installed on December 26, 2026 |
-| Live site | https://flixtor.plus, hosted on Vercel; Cloudflare handles DNS only |
-| Planned domains | `cinejoy.media` does not exist in public DNS. `cinejoy.pk` shows an existing streaming site named Cinejoy; its owner is not confirmed |
+| Live site | https://cinejoy.media, hosted on Vercel behind Cloudflare. The code uses this address since December 26, 2026; it goes live with the next deployment |
+| Other domains | `flixtor.plus` still shows the old site and does not redirect yet. The player stays on `play.flixtor.plus` by the owner's decision of December 26, 2026. `cinejoy.pk` shows an existing streaming site named Cinejoy; its owner is not confirmed |
 | Framework | Next.js 15.5.31, React 19.2.6, TypeScript 5.9.3, Tailwind CSS 4.3.5 |
 | Package manager | pnpm 11.23.0, fixed in `package.json`; Node.js 24 |
 | Movie and TV data | TMDB API, called only from the server |
@@ -21,7 +21,7 @@ Updated December 25, 2026, after the Phase 4 audit. **The live site still runs t
 | Design | Tokens in `app/globals.css`, components in `components/`; see `PHASE_3_DESIGN_SYSTEM.md` |
 | Database, CMS, accounts | None |
 | Watchlist, favorites, history | Saved in the visitor's browser only |
-| Advertising | Adsterra banners and a popunder, unchanged |
+| Advertising | Adsterra 300 × 250 banners and a popunder, with the owner's new codes for Cinejoy since December 26, 2026. Codes: `components/AdsterraAd.tsx` and `components/AdsterraPopunder.tsx` |
 | Analytics | Google Tag Manager with GA4. The code prepares one page view per page; whether your GA4 account receives them is not verified |
 | Automated tests and CI | Commands for types, lint, content and lists; no CI or stored browser tests |
 | Sitemap | 514 addresses; it changes daily with popular titles |
@@ -55,7 +55,7 @@ Updated December 25, 2026, after the Phase 4 audit. **The live site still runs t
 | Header, footer, phone menu | Works | |
 | Homepage | Works | Rows: top 10 movies this week, trending movies, popular movies, top 10 TV shows this week, popular TV shows, new TV shows |
 | Movies, TV, Discover, genre and theme pages | Works | Filters are kept in the address |
-| Movie, TV and person pages | Works, with a fault on phones (A-1) | "Watch Now" waits for a decision |
+| Movie, TV and person pages | Works, with a fault on phones (A-1) | "Watch Now" keeps the existing player (owner, December 26, 2026) |
 | Collections and "Movies Like" | Works | The Nick Reiner list is marked "under review" |
 | Search | Works | Titles, people, collections and articles |
 | Movie Picker (`/match`) | Works | Movies or TV, with reasons |
@@ -84,7 +84,7 @@ The first homepage load after a new build took 7.9 s, while the server prepared 
 ## Not known
 
 - Whether the streams linked from "Watch Now" are licensed.
-- Who owns `cinejoy.pk`, and whether `cinejoy.media` is registered.
+- Who owns `cinejoy.pk`.
 - What GA4 and Search Console report.
 - Speed with live ads.
 - Real visitor speed, and behaviour in Safari, Firefox, on real phones and with screen readers.

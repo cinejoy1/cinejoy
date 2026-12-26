@@ -1,5 +1,5 @@
 // lib/anilist.ts
-// FlixTor — AniList client
+// Cinejoy — AniList client
 // All original export names and signatures preserved.
 // Fixes applied: release-date integrity, HTML entity decoding, trailer URL,
 // relation filtering, recommendation null-safety, 429 retry, consistent fields.
