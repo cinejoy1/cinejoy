@@ -10,7 +10,7 @@ export default function CollectionCard({ list, large, heading: Heading = 'h3' }:
         src={list.coverImage}
         alt=""
         fill
-        sizes={large ? '(max-width: 768px) 100vw, 680px' : '(max-width: 768px) 100vw, 440px'}
+        unoptimized
         className="object-cover object-[50%_25%] transition-transform duration-500 group-hover:scale-[1.03]"
       />
       <span className="absolute inset-0 bg-linear-to-t from-black via-black/70 via-35% to-black/5" />

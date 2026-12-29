@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Play, Loader2, Lock, ShieldCheck, CheckCircle2 } from "lucide-react";
-import Image from "next/image";
+import TmdbImage from "@/components/ui/TmdbImage";
 
 interface Offer {
   id: string;
@@ -200,7 +200,7 @@ export function ContentLocker({
             {/* Header / Backdrop */}
             <div className="relative h-44 sm:h-56 w-full bg-[#1F2937] shrink-0">
               {backdrop ? (
-                <Image
+                <TmdbImage
                   src={`https://image.tmdb.org/t/p/w780${backdrop}`}
                   alt="Movie backdrop"
                   fill

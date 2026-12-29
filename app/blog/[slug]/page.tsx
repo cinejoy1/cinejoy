@@ -104,7 +104,7 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
           </div>
           <div className="relative aspect-video overflow-hidden rounded-box bg-card ring-1 ring-white/8 max-lg:order-first">
-            <Image src={article.coverImage} alt={article.seoTitle || article.title} fill priority sizes="(max-width: 1024px) 100vw, 680px" className="object-cover" />
+            <Image src={article.coverImage} alt={article.seoTitle || article.title} fill unoptimized priority className="object-cover" />
           </div>
         </div>
       </header>

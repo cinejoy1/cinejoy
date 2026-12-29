@@ -23,7 +23,8 @@ const nextConfig: NextConfig = {
   // Stored pages are never used for longer than 180 days, as TMDB's terms require.
   expireTime: 180 * DAY,
   images: {
-    // Only our own pictures are resized here. TMDB pictures come straight from TMDB: components/ui/TmdbImage.tsx.
+    // No page uses image resizing: our own pictures are "unoptimized", and TMDB pictures come
+    // straight from TMDB (components/ui/TmdbImage.tsx). This only covers old addresses.
     minimumCacheTTL: 31 * DAY,
   },
   async headers() {

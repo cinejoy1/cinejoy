@@ -1,4 +1,3 @@
-import { getImageProps } from 'next/image';
 import AdSlot from '@/components/ads/AdSlot';
 import { slugText } from '@/lib/links';
 
@@ -50,18 +49,15 @@ export function headingsOf(html: string): { id: string; text: string }[] {
 
 const attribute = (tag: string, name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1] || '';
 
-/** Serves pictures in a fitting size, and loads them and videos only when needed. */
+/** Loads pictures and videos only when needed. */
 function improveMedia(html: string): string {
   return html
     .replace(/<img\b[^>]*>/g, (tag) => {
       const src = attribute(tag, 'src');
       if (!src.startsWith('/')) return tag;
       const avatar = attribute(tag, 'class').includes('avatar');
-      const { props } = getImageProps({
-        src, alt: '', width: avatar ? 96 : 1200, height: avatar ? 96 : 675, sizes: avatar ? undefined : '(max-width: 800px) 100vw, 740px',
-      });
-      const set = props.srcSet!.replace(/&/g, '&amp;');
-      return `<img${avatar ? ' class="avatar"' : ''} src="${props.src.replace(/&/g, '&amp;')}" srcset="${set}"${props.sizes ? ` sizes="${props.sizes}"` : ''} width="${props.width}" height="${props.height}" alt="${attribute(tag, 'alt')}" loading="lazy" decoding="async">`;
+      const size = avatar ? 'width="96" height="96"' : 'width="1200" height="675"';
+      return `<img${avatar ? ' class="avatar"' : ''} src="${src}" ${size} alt="${attribute(tag, 'alt')}" loading="lazy" decoding="async">`;
     })
     .replace(/<iframe\b(?![^>]*\bloading=)/g, '<iframe loading="lazy"')
     .replaceAll('https://www.youtube.com/embed/', 'https://www.youtube-nocookie.com/embed/');

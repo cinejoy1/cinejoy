@@ -7,10 +7,11 @@ const loader = ({ src, width }: ImageLoaderProps) => tmdbImageFor(src, width);
 
 /**
  * next/image for TMDB pictures. The browser takes them straight from TMDB in a fitting
- * size, so they never pass through Vercel's image optimization. Our own pictures keep
- * the normal way.
+ * size, so they never pass through Vercel's image optimization. Our own pictures are
+ * served as they are.
  */
 export default function TmdbImage(props: Omit<ImageProps, 'src' | 'loader'> & { src: string }) {
   const { alt, ...rest } = props;
-  return <Image {...rest} alt={alt} loader={props.src.startsWith(TMDB_IMAGES) ? loader : undefined} />;
+  const fromTmdb = props.src.startsWith(TMDB_IMAGES);
+  return <Image {...rest} alt={alt} loader={fromTmdb ? loader : undefined} unoptimized={!fromTmdb} />;
 }

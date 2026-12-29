@@ -24,7 +24,7 @@ export default function SiteFooter() {
       <div className="wrap py-10 md:py-14">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr] lg:grid-cols-[1.5fr_2.5fr]">
           <div>
-            <Logo className="-ml-1 h-20 md:h-24" sizes="288px" />
+            <Logo className="-ml-1 h-20 md:h-24" />
             <p className="mt-4 max-w-xs text-[0.9375rem] text-soft">
               A guide to movies and TV shows: what is worth watching, who made it, and what to put on next.
             </p>

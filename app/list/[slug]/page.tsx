@@ -69,7 +69,7 @@ export default async function ListPage({ params }: Props) {
       />
 
       <header className="relative isolate overflow-hidden border-b border-line/60">
-        <Image src={list.coverImage} alt="" fill priority sizes="100vw" className="-z-20 object-cover object-[50%_25%]" />
+        <Image src={list.coverImage} alt="" fill unoptimized priority className="-z-20 object-cover object-[50%_25%]" />
         <div className="absolute inset-0 -z-10 bg-linear-to-t from-ink via-ink/75 to-ink/40 md:bg-linear-to-r md:from-ink md:via-ink/80 md:to-ink/10" />
         <div className="wrap flex min-h-[22rem] flex-col pt-6 pb-8 md:min-h-[27rem] md:pt-9 md:pb-11">
           <Breadcrumbs items={[{ label: 'Collections', href: '/list' }, { label: list.title }]} />
