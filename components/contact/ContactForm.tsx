@@ -111,7 +111,7 @@ export default function ContactForm({ available }: { available: boolean }) {
 
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="text-sm text-soft">
-            Our <Link href="/privacy" className="text-lime underline underline-offset-2 hover:text-lime-hi">Privacy Policy</Link> explains how we use what you send.
+            Our <Link prefetch={false} href="/privacy" className="text-lime underline underline-offset-2 hover:text-lime-hi">Privacy Policy</Link> explains how we use what you send.
           </p>
           <Button type="submit" disabled={!available || status.kind === 'sending'} className="max-sm:w-full">
             <Send aria-hidden />{status.kind === 'sending' ? 'Sending…' : 'Send message'}

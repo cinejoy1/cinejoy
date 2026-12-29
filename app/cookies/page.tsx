@@ -31,7 +31,7 @@ export default function CookiesPage() {
       <h2>Your choices</h2>
       <p>You can block or delete cookies and site data in your browser settings. Cinejoy works without the cookies of outside services.</p>
       <p>Deleting the data for this site also deletes your watchlist, favorites and history. They cannot be restored.</p>
-      <p>The privacy policies of Google, YouTube and Adsterra describe how they use this information. See also our <Link href="/privacy">Privacy Policy</Link>.</p>
+      <p>The privacy policies of Google, YouTube and Adsterra describe how they use this information. See also our <Link prefetch={false} href="/privacy">Privacy Policy</Link>.</p>
     </InfoPage>
   );
 }

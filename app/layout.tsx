@@ -31,6 +31,9 @@ export const viewport: Viewport = {
 
 // Defaults only. Each page sets its own title, description and canonical URL
 // with pageMetadata(). There is no canonical here, because every page would inherit it.
+// The longest time one page may take to build. TMDB gets two tries of five seconds.
+export const maxDuration = 20;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: TITLE, template: `%s | ${SITE_NAME}` },

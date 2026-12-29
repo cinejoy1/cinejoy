@@ -8,6 +8,7 @@ import { SITE_URL } from '@/lib/site';
 import type { MediaType } from '@/lib/tmdb-types';
 
 export const revalidate = 86400;
+export const maxDuration = 20;
 
 // Written as they appear in the address. Names TMDB does not know are left out below.
 const KEYWORDS = [

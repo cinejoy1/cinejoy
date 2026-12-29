@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import TitlePage from '@/components/title/TitlePage';
 import { yearOf } from '@/lib/format';
 import { idFromSlug, slugify, titleHref } from '@/lib/links';
@@ -9,8 +9,8 @@ import { getMovie, getTitles } from '@/lib/server/tmdb';
 type Props = { params: Promise<{ movieSlug: string }> };
 
 // This week's trending titles are built in advance, all others on their first visit.
-// A page is then renewed at most once a week. An unknown id is stored as a 404 in the same way.
-export const revalidate = 604800;
+// A page is then renewed at most every 14 days. An unknown id is stored as a 404 in the same way.
+export const revalidate = 1209600;
 export async function generateStaticParams() {
   const trending = await getTitles('movie', 'trending/movie/week').catch(() => []);
   return trending.map(({ id, title }) => ({ movieSlug: slugify(title, id) }));
@@ -43,5 +43,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function MoviePage(props: Props) {
   const details = await load(props);
   if (!details) notFound();
+  // One address per title: a wrong name before the id leads to the right one.
+  const href = titleHref(details.item, 'movie');
+  if (href !== `/${(await props.params).movieSlug}`) permanentRedirect(href);
   return <TitlePage key={details.item.id} type="movie" details={details} />;
 }

@@ -2,7 +2,7 @@
 
 // Loads a title feed page by page. The component using this hook must be
 // remounted (with a key) when the requests change.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { feedKey, type FeedItem, type FeedSort, type FeedSource } from './browse';
 import { catalogGet } from './catalog-api';
 import { addPage, openCursors, settle, startFeed, type Feed, type FirstPages } from './title-feed';
@@ -13,7 +13,41 @@ const KEEP = 6;
 const MAX_AGE_MS = 10 * 60 * 1000;
 const recent = new Map<string, { feed: Feed; at: number }>();
 
+// A title opens as a full page load, which clears "recent". So the list in view is also kept in
+// the tab, and read once when the visitor comes back to it with the Back or Forward button.
+const STORE = 'cinejoy:feed';
+let checked = false;
+let returnTo: { key: string; y: number } | null = null;
+
+const address = () => window.location.pathname + window.location.search;
+
+function store(key: string, feed: Feed) {
+  try {
+    sessionStorage.setItem(STORE, JSON.stringify({ key, address: address(), y: window.scrollY, at: Date.now(), feed: { ...feed, seen: [...feed.seen] } }));
+  } catch {
+    // Not kept: the list then starts at the top again.
+  }
+}
+
+function readStore() {
+  checked = true;
+  try {
+    const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+    if (navigation?.type !== 'back_forward') return;
+    const saved = JSON.parse(sessionStorage.getItem(STORE) || 'null');
+    if (saved?.address !== address()) return;
+    const feed: Feed = { ...saved.feed, seen: new Set(saved.feed.seen) };
+    // JSON has no Infinity. Only a list that ends in titles without a date has this value.
+    for (const cursor of feed.cursors) cursor.mark ??= -Infinity;
+    recent.set(saved.key, { feed, at: saved.at });
+    returnTo = { key: saved.key, y: saved.y };
+  } catch {
+    // Damaged or blocked storage: start from the first page.
+  }
+}
+
 function remembered(key: string): Feed | null {
+  if (!checked && typeof window !== 'undefined') readStore();
   const entry = recent.get(key);
   return entry && Date.now() - entry.at < MAX_AGE_MS ? entry.feed : null;
 }
@@ -25,6 +59,14 @@ export function useTitleFeed(sources: FeedSource[], sort: FeedSort, first?: Firs
   const [state, setState] = useState({ rounds: feed.rounds, loading: feed.rounds === 0 && sources.length > 0, error: null as string | null });
   const controller = useRef<AbortController | null>(null);
   const busy = useRef(false);
+
+  useLayoutEffect(() => {
+    if (returnTo?.key === key) window.scrollTo({ top: returnTo.y, behavior: 'instant' });
+    returnTo = null;
+    const keep = () => feed.rounds > 0 && store(key, feed);
+    window.addEventListener('pagehide', keep);
+    return () => window.removeEventListener('pagehide', keep);
+  }, [feed, key]);
 
   const loadMore = useCallback(async () => {
     const signal = controller.current?.signal;

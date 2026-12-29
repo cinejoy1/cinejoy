@@ -32,10 +32,10 @@ export default function PrivacyPage() {
       </ul>
 
       <h2>Cookies</h2>
-      <p>We do not set cookies of our own. Google, the advertising network and YouTube can set cookies or use similar storage. Our <Link href="/cookies">Cookie Policy</Link> has the details and explains how to block them.</p>
+      <p>We do not set cookies of our own. Google, the advertising network and YouTube can set cookies or use similar storage. Our <Link prefetch={false} href="/cookies">Cookie Policy</Link> has the details and explains how to block them.</p>
 
       <h2>Contact messages and your choices</h2>
-      <p>If you use the contact form, we receive your name, email address and message through an email delivery service, and use them to answer you. Your IP address is held briefly in memory to limit spam. To remove your watchlist, favorites and history, clear them on the <Link href="/library">watchlist page</Link> or clear this site&apos;s data in your browser settings. For questions about your data, use the <Link href="/contact">contact page</Link>.</p>
+      <p>If you use the contact form, we receive your name, email address and message through an email delivery service, and use them to answer you. Your IP address is held briefly in memory to limit spam. To remove your watchlist, favorites and history, clear them on the <Link prefetch={false} href="/library">watchlist page</Link> or clear this site&apos;s data in your browser settings. For questions about your data, use the <Link prefetch={false} href="/contact">contact page</Link>.</p>
 
       <h2>Changes</h2>
       <p>We will update this page, and the date at the top, when the services we use change.</p>

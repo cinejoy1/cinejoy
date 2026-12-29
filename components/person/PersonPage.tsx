@@ -1,14 +1,14 @@
 import TmdbImage from '@/components/ui/TmdbImage';
-import TitleCard from '@/components/cards/TitleCard';
+import TitleRail from '@/components/cards/TitleRail';
 import Filmography, { type FilmEntry } from '@/components/person/Filmography';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
-import Rail, { RAIL_POSTER } from '@/components/ui/Rail';
 import ReadMore from '@/components/ui/ReadMore';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { formatDate, yearOf } from '@/lib/format';
 import { genreNames } from '@/lib/genres';
 import { tmdbImage } from '@/lib/images';
 import { PERSON_ROLES, ROLE_NAMES, roleOf, type PersonRole } from '@/lib/person-roles';
+import { railTitles } from '@/lib/rail-titles';
 import type { Credit, PersonDetails } from '@/lib/server/people';
 import type { MediaType } from '@/lib/tmdb-types';
 
@@ -108,9 +108,7 @@ export default function PersonPage({ person, movies, shows, role }: { person: Pe
       {top.length > 3 && (
         <section aria-labelledby="known-for" className="section">
           <SectionHeading id="known-for" title="Known for" />
-          <Rail label="Known for">
-            {top.map((credit) => <li key={`${credit.media_type}-${credit.id}`} className={RAIL_POSTER}><TitleCard item={credit} showType sizes="184px" /></li>)}
-          </Rail>
+          <TitleRail label="Known for" titles={railTitles(top, true)} />
         </section>
       )}
 

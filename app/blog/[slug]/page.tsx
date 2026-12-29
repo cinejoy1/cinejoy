@@ -4,24 +4,24 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import ArticleCard from '@/components/cards/ArticleCard';
 import CollectionCard from '@/components/cards/CollectionCard';
-import TitleCard from '@/components/cards/TitleCard';
+import TitleRail from '@/components/cards/TitleRail';
 import ArticleContent, { headingsOf } from '@/components/content/ArticleContent';
 import JsonLd from '@/components/JsonLd';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import { chipClass } from '@/components/ui/Chip';
 import CopyButton from '@/components/ui/CopyButton';
-import Rail, { RAIL_POSTER } from '@/components/ui/Rail';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { articleCategory, articles, articlesForTags, featuredArticles, findArticle, isoDate, listsForTags, type Article } from '@/lib/content';
 import { breadcrumbs, notFoundMetadata, pageMetadata } from '@/lib/metadata';
+import { railTitles } from '@/lib/rail-titles';
 import { getMovie, getTitles } from '@/lib/server/tmdb';
 import { LOGO_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site';
 import type { Movie } from '@/lib/tmdb-types';
 
 type Props = { params: Promise<{ slug: string }> };
 
-// All articles are built in advance. The related movies are renewed at most once a week.
-export const revalidate = 604800;
+// All articles are built in advance. The related movies are renewed at most every 14 days.
+export const revalidate = 1209600;
 export function generateStaticParams() {
   return articles.map(({ slug }) => ({ slug }));
 }
@@ -134,7 +134,7 @@ export default async function BlogPostPage({ params }: Props) {
         {movies.length > 0 && (
           <section aria-labelledby="related-movies" className="section">
             <SectionHeading id="related-movies" title="Related movies" />
-            <Rail label="Related movies">{movies.map((movie) => <li key={movie.id} className={RAIL_POSTER}><TitleCard item={movie} type="movie" sizes="184px" /></li>)}</Rail>
+            <TitleRail label="Related movies" titles={railTitles(movies)} type="movie" />
           </section>
         )}
         {lists.length > 0 && (

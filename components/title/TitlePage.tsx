@@ -1,12 +1,12 @@
 import TmdbImage from '@/components/ui/TmdbImage';
-import Link from 'next/link';
 import { Play } from 'lucide-react';
 import AdSlot from '@/components/ads/AdSlot';
 import ArticleCard from '@/components/cards/ArticleCard';
 import CollectionCard from '@/components/cards/CollectionCard';
-import PersonCard from '@/components/cards/PersonCard';
-import TitleCard from '@/components/cards/TitleCard';
-import PictureButton, { type Picture } from '@/components/title/PictureButton';
+import PersonRail from '@/components/cards/PersonRail';
+import TitleRail from '@/components/cards/TitleRail';
+import PictureButton from '@/components/title/PictureButton';
+import PictureRail from '@/components/title/PictureRail';
 import Reviews from '@/components/title/Reviews';
 import Seasons from '@/components/title/Seasons';
 import TitleActions from '@/components/title/TitleActions';
@@ -15,7 +15,6 @@ import WhereToWatch from '@/components/title/WhereToWatch';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import { buttonClass } from '@/components/ui/Button';
 import { ChipLink } from '@/components/ui/Chip';
-import Rail, { RAIL_POSTER } from '@/components/ui/Rail';
 import Rating from '@/components/ui/Rating';
 import ReadMore from '@/components/ui/ReadMore';
 import SectionHeading from '@/components/ui/SectionHeading';
@@ -23,8 +22,9 @@ import { articlesWithTitle, listsWithTitle } from '@/lib/content';
 import { formatDate, formatRuntime, pickTrailer, yearOf } from '@/lib/format';
 import { tmdbImage } from '@/lib/images';
 import { keywordHref, personHref, slugText } from '@/lib/links';
+import { railTitles } from '@/lib/rail-titles';
 import { toSavedTitle } from '@/lib/saved-titles';
-import type { Crew, MediaType, Movie, TitleDetails, TVShow } from '@/lib/tmdb-types';
+import type { Crew, Movie, TitleDetails, TVShow } from '@/lib/tmdb-types';
 import { getWatchOffers, watchNowHref } from '@/lib/watch';
 
 type Props =
@@ -49,7 +49,7 @@ function People({ people, max = 4 }: { people: { id: number; name: string; job?:
   return unique.map((person, index) => (
     <span key={person.id}>
       {index > 0 && ', '}
-      <Link href={personHref(person)} prefetch={false} className="underline decoration-line underline-offset-4 hover:text-lime hover:decoration-lime">{person.name}</Link>
+      <a href={personHref(person)} className="underline decoration-line underline-offset-4 hover:text-lime hover:decoration-lime">{person.name}</a>
     </span>
   ));
 }
@@ -89,7 +89,7 @@ function read(props: Props) {
       count(show.number_of_seasons, 'season'), count(show.number_of_episodes, 'episode'), show.status,
     ],
     facts: [
-      Boolean(show.created_by?.length) && ['Created by', <People key="c" people={show.created_by!.map((person) => ({ ...person, job: 'Writer' }))} />],
+      Boolean(show.created_by?.length) && ['Created by', <People key="c" people={show.created_by!.map((person) => ({ job: 'Writer', ...person }))} />],
       ['First aired', formatDate(show.first_air_date, 'long')],
       [ended ? 'Last aired' : 'Latest episode', formatDate(show.last_air_date, 'long')],
       ['Seasons', show.number_of_seasons],
@@ -112,16 +112,12 @@ export default function TitlePage(props: Props) {
   const kind = type === 'tv' ? 'TV shows' : 'Movies';
   const shownFacts = (facts as ([string, React.ReactNode] | false)[]).filter((fact) => fact && fact[1]) as [string, React.ReactNode][];
 
-  const pictures: Picture[] = [
-    ...(item.poster_path ? [{ src: tmdbImage(item.poster_path, 'w780'), alt: `${name} poster` }] : []),
-    ...images.backdrops.map((image, index) => ({ src: tmdbImage(image.file_path, 'w1280'), alt: `${name}, picture ${index + 1}` })),
-  ];
-  const firstScene = item.poster_path ? 1 : 0;
+  const scenes = images.backdrops.map(({ file_path }) => file_path);
   // The main trailer has its own button at the top.
   const clips = videos.filter(({ key }) => key !== trailerKey).slice(0, 6);
 
   const poster = item.poster_path && (
-    <PictureButton pictures={pictures} label={`Enlarge the poster of ${name}`} className="w-full overflow-hidden rounded-art ring-1 ring-white/15">
+    <PictureButton name={name} poster={item.poster_path} scenes={scenes} label={`Enlarge the poster of ${name}`} className="w-full overflow-hidden rounded-art ring-1 ring-white/15">
       <TmdbImage src={tmdbImage(item.poster_path, 'w500')} alt={`${name} poster`} width={500} height={750} priority sizes="(max-width: 768px) 112px, 288px" className="aspect-[2/3] w-full object-cover" />
     </PictureButton>
   );
@@ -179,9 +175,7 @@ export default function TitlePage(props: Props) {
           {cast.length > 0 && (
             <section aria-labelledby="cast">
               <SectionHeading id="cast" title="Cast" />
-              <Rail label="Cast">
-                {cast.map((person) => <li key={person.id} className="w-28 sm:w-32"><PersonCard person={person} detail={person.character} sizes="128px" /></li>)}
-              </Rail>
+              <PersonRail label="Cast" people={cast} />
             </section>
           )}
 
@@ -192,21 +186,11 @@ export default function TitlePage(props: Props) {
             </section>
           )}
 
-          {(images.backdrops.length > 0 || clips.length > 0) && (
+          {(scenes.length > 0 || clips.length > 0) && (
             <section aria-labelledby="media">
-              <SectionHeading id="media" title={clips.length === 0 ? 'Pictures' : images.backdrops.length === 0 ? 'Videos' : 'Pictures and videos'} />
+              <SectionHeading id="media" title={clips.length === 0 ? 'Pictures' : scenes.length === 0 ? 'Videos' : 'Pictures and videos'} />
               <div className="space-y-5">
-                {images.backdrops.length > 0 && (
-                  <Rail label="Pictures">
-                    {images.backdrops.map((image, index) => (
-                      <li key={image.file_path} className="w-60 sm:w-72">
-                        <PictureButton pictures={pictures} start={firstScene + index} label={`Enlarge picture ${index + 1}`} className="relative aspect-video w-full overflow-hidden rounded-art ring-1 ring-white/8 hover:ring-2 hover:ring-lime">
-                          <TmdbImage src={tmdbImage(image.file_path, 'w500')} alt={`${name}, picture ${index + 1}`} fill sizes="288px" className="object-cover" />
-                        </PictureButton>
-                      </li>
-                    ))}
-                  </Rail>
-                )}
+                {scenes.length > 0 && <PictureRail name={name} poster={item.poster_path} scenes={scenes} />}
                 {clips.length > 0 && (
                   <ul aria-label="Videos" className="grid gap-2.5 sm:grid-cols-2">
                     {clips.map((clip) => (
@@ -229,7 +213,7 @@ export default function TitlePage(props: Props) {
           {reviews.results.length > 0 && (
             <section aria-labelledby="reviews">
               <SectionHeading id="reviews" title="Reviews" text="Written by members of TMDB." />
-              <Reviews type={type} id={item.id} firstPage={reviews} />
+              <Reviews type={type} id={item.id} first={reviews.results.slice(0, 2)} total={reviews.total_results} pages={reviews.total_pages} />
             </section>
           )}
 
@@ -288,9 +272,7 @@ export default function TitlePage(props: Props) {
         ].filter(({ entries }) => entries.length > 0).map(({ id, title, entries }) => (
           <section key={id} aria-labelledby={id} className="section">
             <SectionHeading id={id} title={title} />
-            <Rail label={title}>
-              {entries.map((entry) => <li key={entry.id} className={RAIL_POSTER}><TitleCard item={entry} type={type as MediaType} sizes="184px" /></li>)}
-            </Rail>
+            <TitleRail label={title} titles={railTitles(entries)} type={type} />
           </section>
         ))}
       </div>

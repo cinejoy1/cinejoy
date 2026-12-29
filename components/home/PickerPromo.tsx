@@ -1,7 +1,6 @@
 import TmdbImage from '@/components/ui/TmdbImage';
 import { ButtonLink } from '@/components/ui/Button';
 import { tmdbImage } from '@/lib/images';
-import type { Movie } from '@/lib/tmdb-types';
 
 // Real answers of the picker. Each link opens it with that answer chosen.
 const STARTERS = [
@@ -12,7 +11,7 @@ const STARTERS = [
 ];
 
 /** The one place on the homepage where lime is used as a surface. */
-export default function PickerPromo({ posters }: { posters: Movie[] }) {
+export default function PickerPromo({ posters }: { posters: { id: number; poster_path: string }[] }) {
   return (
     <section aria-labelledby="picker-promo" className="wrap">
       <div className="relative grid overflow-hidden rounded-box bg-lime text-ink md:grid-cols-[1.15fr_1fr]">
@@ -23,7 +22,7 @@ export default function PickerPromo({ posters }: { posters: Movie[] }) {
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             {STARTERS.map(({ label, href }) => (
-              <ButtonLink key={href} href={href} prefetch={false} size="sm" className="rounded-full border border-ink/30 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-lime">{label}</ButtonLink>
+              <ButtonLink key={href} href={href} size="sm" className="rounded-full border border-ink/30 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-lime">{label}</ButtonLink>
             ))}
           </div>
           <ButtonLink href="/match" variant="dark" size="lg" className="mt-6">Start the picker</ButtonLink>

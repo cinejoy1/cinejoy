@@ -5,17 +5,19 @@ import TmdbImage from '@/components/ui/TmdbImage';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { buttonClass } from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
+import { tmdbImage } from '@/lib/images';
 import { cn } from '@/lib/utils';
 
-export interface Picture {
-  src: string;
-  alt: string;
-}
-
 /** A picture that opens large. Arrow keys and buttons move through the others. */
-export default function PictureButton({ pictures, start = 0, label, className, children }: {
-  pictures: Picture[]; start?: number; label: string; className?: string; children: React.ReactNode;
+export default function PictureButton({ name, poster, scenes, start = 0, label, className, children }: {
+  /** The title. The pictures are its poster, when there is one, and then its scenes. */
+  name: string; poster: string | null; scenes: string[];
+  start?: number; label: string; className?: string; children: React.ReactNode;
 }) {
+  const pictures = [
+    ...(poster ? [{ src: tmdbImage(poster, 'w780'), alt: `${name} poster` }] : []),
+    ...scenes.map((scene, index) => ({ src: tmdbImage(scene, 'w1280'), alt: `${name}, picture ${index + 1}` })),
+  ];
   const [index, setIndex] = useState<number | null>(null);
   const move = (step: number) => setIndex((current) => ((current ?? 0) + step + pictures.length) % pictures.length);
   const picture = index === null ? null : pictures[index];

@@ -96,9 +96,11 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
     ];
   }, [content, found, query, searchable]);
 
-  const go = (href: string) => {
+  const go = ({ href, group }: Pick<Option, 'href' | 'group'>) => {
     onClose();
-    router.push(href);
+    // Titles and people are full page loads, like their cards: the CDN already holds those pages.
+    if (group === GROUPS[0] || group === GROUPS[1]) window.location.assign(href);
+    else router.push(href);
   };
 
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -120,8 +122,8 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
         className="flex shrink-0 items-center gap-3 border-b border-line pr-14 pl-4 md:pl-5"
         onSubmit={(event) => {
           event.preventDefault();
-          if (active >= 0) go(options[active].href);
-          else if (query) go(`/search/${encodeURIComponent(query)}`);
+          if (active >= 0) go(options[active]);
+          else if (query) go({ href: `/search/${encodeURIComponent(query)}`, group: '' });
         }}
       >
         <Search aria-hidden className="size-5 shrink-0 text-lime" />
@@ -164,7 +166,7 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
                 role="option"
                 aria-selected={index === active}
                 onMouseMove={() => active !== index && setActive(index)}
-                onClick={() => go(option.href)}
+                onClick={() => go(option)}
                 className={cn('flex min-h-12 cursor-pointer items-center gap-3 rounded-ctl px-3 py-1.5', index === active && 'bg-raised', option.key === 'all' && 'font-semibold text-lime')}
               >
                 {searchable && option.key !== 'all' && (

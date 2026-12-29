@@ -2,7 +2,7 @@ import SearchView from '@/components/search/SearchView';
 import { pageMetadata } from '@/lib/metadata';
 import { getFirstPages } from '@/lib/server/catalog';
 
-export const revalidate = 43200;
+export const revalidate = 86400;
 
 export const metadata = pageMetadata({
   title: 'Search Movies, TV Shows & People',

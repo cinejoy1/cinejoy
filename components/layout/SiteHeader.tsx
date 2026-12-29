@@ -45,7 +45,7 @@ export default function SiteHeader() {
     <>
       <header className="sticky top-0 z-40 border-b border-line/70 bg-ink/92 backdrop-blur-md">
         <div className="wrap flex h-15 items-center gap-6 lg:h-16 lg:gap-4 xl:gap-6">
-          <Link href="/" className="shrink-0"><Logo className="lg:h-10 xl:h-[3.25rem]" priority /></Link>
+          <Link href="/" prefetch={false} className="shrink-0"><Logo className="lg:h-10 xl:h-[3.25rem]" priority /></Link>
 
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex items-center">
@@ -55,6 +55,7 @@ export default function SiteHeader() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
+                      prefetch={false}
                       aria-current={active ? 'page' : undefined}
                       className={cn(
                         'relative flex h-16 items-center px-2 text-[0.9375rem] font-medium whitespace-nowrap transition-colors xl:px-3.5',
@@ -82,6 +83,7 @@ export default function SiteHeader() {
             </button>
             <Link
               href="/library"
+              prefetch={false}
               aria-current={pathname === '/library' ? 'page' : undefined}
               className="hidden h-11 items-center gap-2 rounded-ctl px-3 text-[0.9375rem] font-medium text-soft transition-colors hover:bg-raised hover:text-white aria-[current]:text-lime lg:flex"
             >
@@ -99,7 +101,7 @@ export default function SiteHeader() {
           {TABS.map(({ Icon, ...link }) => {
             const active = isActive(link, pathname);
             return (
-              <Link key={link.href} href={link.href} aria-current={active ? 'page' : undefined} className={tab(active)}>
+              <Link key={link.href} href={link.href} prefetch={false} aria-current={active ? 'page' : undefined} className={tab(active)}>
                 <Icon aria-hidden className="size-5" />
                 {link.name}
                 {link.href === '/library' && saved > 0 && (

@@ -75,7 +75,7 @@ export default function Seasons({ showId, seasons }: { showId: number; seasons: 
         <div role="group" aria-label="Choose a season" className="no-bar -mx-4 mb-5 flex gap-2.5 overflow-x-auto px-4 py-1 md:mx-0 md:px-1">
           {seasons.map((entry) => (
             <button
-              key={entry.id}
+              key={entry.season_number}
               type="button"
               aria-pressed={entry.season_number === number}
               onClick={() => choose(entry.season_number)}

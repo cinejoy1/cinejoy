@@ -1,5 +1,4 @@
 import TmdbImage from '@/components/ui/TmdbImage';
-import Link from 'next/link';
 import SaveButton from '@/components/cards/SaveButton';
 import Rating from '@/components/ui/Rating';
 import { yearOf } from '@/lib/format';
@@ -29,7 +28,8 @@ export default function TitleCard({ item, type = mediaTypeOf(item), showType, pr
 
   return (
     <article className="group/card relative">
-      <Link href={titleHref(item, type)} prefetch={false} className="block">
+      {/* A plain link: a click then loads the page that the CDN already holds. */}
+      <a href={titleHref(item, type)} className="block">
         <div className="relative aspect-[2/3] overflow-hidden rounded-art bg-card ring-1 ring-white/8 transition-shadow duration-200 group-hover/card:ring-2 group-hover/card:ring-lime">
           {item.poster_path ? (
             <TmdbImage src={tmdbImage(item.poster_path, 'w342')} alt={`${name} poster`} fill sizes={sizes} priority={priority} className="object-cover" />
@@ -43,7 +43,7 @@ export default function TitleCard({ item, type = mediaTypeOf(item), showType, pr
           {year && <span>{year}</span>}
           {showType && <span className="text-mute">{type === 'tv' ? 'TV' : 'Movie'}</span>}
         </p>
-      </Link>
+      </a>
       {action ?? (saved && <SaveButton title={saved} />)}
     </article>
   );

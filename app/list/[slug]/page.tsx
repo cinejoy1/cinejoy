@@ -18,8 +18,8 @@ import { SITE_URL } from '@/lib/site';
 
 type Props = { params: Promise<{ slug: string }> };
 
-// Built on the first visit, then refreshed at most once a week.
-export const revalidate = 604800;
+// Built on the first visit, then refreshed at most every 14 days.
+export const revalidate = 1209600;
 export function generateStaticParams() {
   return [];
 }

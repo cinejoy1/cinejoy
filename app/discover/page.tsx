@@ -9,7 +9,7 @@ import { pageMetadata } from '@/lib/metadata';
 import { getFirstPages } from '@/lib/server/catalog';
 import { getGenreTiles } from '@/lib/server/home';
 
-export const revalidate = 43200;
+export const revalidate = 86400;
 
 export const metadata = pageMetadata({
   title: 'Discover Movies & TV Shows by Genre and Theme',

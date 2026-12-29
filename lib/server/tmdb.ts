@@ -8,7 +8,7 @@ import type {
 import { pickTrailer } from '../format';
 
 const BASE_URL = 'https://api.themoviedb.org/3';
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 5000;
 const MAX_ATTEMPTS = 2;
 
 const HOUR = 3600;
@@ -17,9 +17,9 @@ export const DAY = 86400;
 /** How long an answer may be reused, in seconds. The only place that decides this. */
 export function ttlFor(path: string): number {
   if (/^(search\/)?keyword|^(genre|configuration)\b/.test(path)) return 30 * DAY;
-  if (/^(discover|trending)\/|^(movie|tv)\/(popular|top_rated|now_playing|upcoming)$/.test(path)) return 12 * HOUR;
+  if (/^(discover|trending)\/|^(movie|tv)\/(popular|top_rated|now_playing|upcoming)$/.test(path)) return DAY;
   if (path.startsWith('search/')) return DAY;
-  return 7 * DAY; // Details of one title, season or person.
+  return 14 * DAY; // Details of one title, season or person.
 }
 
 // Part of every cache key, so no stored answer can be used for longer than 180 days.
@@ -41,6 +41,17 @@ export class TmdbError extends Error {
 }
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** False for an answer that cannot be right, such as this week's trending titles without any title. */
+function isUsable(path: string, search: string, data: unknown): boolean {
+  if (!data || typeof data !== 'object') return false;
+  const { id, results } = data as { id?: unknown; results?: unknown };
+  if (!/^(discover|trending|search)\/|^(movie|tv)\/[a-z_]+$/.test(path)) return Boolean(id);
+  if (!Array.isArray(results)) return false;
+  const page = new URLSearchParams(search).get('page') || '1';
+  // Searches and filters can really have no results.
+  return results.length > 0 || page !== '1' || /^(discover|search)\//.test(path);
+}
 
 /** Equal requests get equal cache entries, whatever the order of their parameters. */
 export function tmdb<T>(path: string, params: TmdbParams = {}, revalidate = ttlFor(path)): Promise<T> {
@@ -66,16 +77,23 @@ const request = cache(async (path: string, search: string, revalidate: number): 
   else query.set('api_key', key);
 
   let status = 0;
+  // Next.js has already stored an answer with status 200, even an unusable one.
+  // This makes the next try, and those of the next hours, ask TMDB again.
+  let again = '';
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     let retryAfter = 0;
     try {
       const res = await fetch(`${BASE_URL}/${path}?${query}`, {
-        headers,
+        headers: again ? { ...headers, 'X-Cache-Again': again } : headers,
         signal: AbortSignal.timeout(TIMEOUT_MS),
         next: { revalidate },
       });
-      if (res.ok) return await res.json();
-      status = res.status;
+      if (res.ok) {
+        const data: unknown = await res.json();
+        if (isUsable(path, search, data)) return data;
+        again = String(Math.floor(Date.now() / (HOUR * 1000)));
+      }
+      status = res.ok ? 0 : res.status;
       retryAfter = Number(res.headers.get('retry-after')) || 0;
     } catch {
       status = 0;
@@ -142,6 +160,10 @@ function pickCrew(crew: Crew[] = []): Crew[] {
     .sort((a, b) => CREW_JOBS.indexOf(a.job) - CREW_JOBS.indexOf(b.job));
 }
 
+const slimReview = ({ id, author, author_details, content, created_at }: Review): Review => ({
+  id, author, author_details: { avatar_path: author_details.avatar_path, rating: author_details.rating }, content, created_at,
+});
+
 function splitDetails<T extends DetailExtras>(data: T, type: MediaType, keywords: Keyword[]): TitleDetails<T> {
   const { credits, videos, images, recommendations, similar, reviews, ...item } = data;
   const seen = new Set<number>();
@@ -150,14 +172,18 @@ function splitDetails<T extends DetailExtras>(data: T, type: MediaType, keywords
     .map((entry) => ({ ...toCard(entry, type), overview: '' }));
   return {
     item: item as T,
-    cast: (credits?.cast || []).slice(0, 18),
+    // Only what the page shows: these parts are also sent to the browser as data.
+    cast: (credits?.cast || []).slice(0, 18).map(({ id, name, character, profile_path, known_for_department }) => ({ id, name, character, profile_path, known_for_department })),
     crew: pickCrew(credits?.crew),
     videos: (videos?.results || []).filter((video) => video.site === 'YouTube'),
     keywords,
-    images: { backdrops: (images?.backdrops || []).slice(0, 10) },
+    images: { backdrops: (images?.backdrops || []).slice(0, 10).map(({ file_path }) => ({ file_path })) },
     related: cards(recommendations?.results),
     similar: cards(similar?.results),
-    reviews: reviews || { page: 1, results: [], total_pages: 0, total_results: 0 },
+    reviews: {
+      page: 1, total_pages: reviews?.total_pages || 0, total_results: reviews?.total_results || 0,
+      results: (reviews?.results || []).slice(0, 2).map(slimReview),
+    },
   };
 }
 
@@ -179,8 +205,25 @@ export const getTVShow = cache(async (id: number): Promise<TitleDetails<TVShow> 
   );
   if (!data) return null;
   const { keywords, ...rest } = data;
-  return splitDetails(rest, 'tv', keywords?.results || []);
+  const [created_by, seasons] = [await withDepartment(rest.created_by, rest.credits), rest.seasons?.map(
+    ({ name, overview, poster_path, season_number, episode_count, air_date }) => ({ name, overview, poster_path, season_number, episode_count, air_date }),
+  )];
+  return splitDetails({ ...rest, created_by, seasons }, 'tv', keywords?.results || []);
 });
+
+/**
+ * The address of a person depends on what they are best known for. TMDB leaves that out for the
+ * creators of a show, so it is taken from the credits or asked for, once per person.
+ */
+async function withDepartment(creators: TVShow['created_by'] = [], credits: DetailExtras['credits']): Promise<TVShow['created_by']> {
+  const people = [...(credits?.cast || []), ...(credits?.crew || [])];
+  return Promise.all(creators.slice(0, 4).map(async ({ id, name }) => {
+    const known = people.find((person) => person.id === id)
+      // Without an answer the link still works: the person page corrects the address.
+      || await tmdbOrNull<{ known_for_department?: string }>(`person/${id}`, { language: 'en-US' }).catch(() => null);
+    return { id, name, known_for_department: known?.known_for_department };
+  }));
+}
 
 /** Short details for list entries: one request per title, trailer included. */
 export async function getTitleSummary(type: MediaType, id: number): Promise<TitleSummary | null> {

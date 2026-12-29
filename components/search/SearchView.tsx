@@ -130,7 +130,7 @@ interface Props {
   first?: FirstPages;
 }
 
-function View({ query, hits, first, tab }: Props & { tab: Tab }) {
+function View({ query, hits, first, tab, leaving }: Props & { tab: Tab; leaving?: boolean }) {
   const router = useRouter();
   const [text, setText] = useState(query);
   const path = (value: string) => (value ? `/search/${encodeURIComponent(value)}` : '/search');
@@ -191,7 +191,8 @@ function View({ query, hits, first, tab }: Props & { tab: Tab }) {
       ) : (
         <div className="mt-10">
           <h2 className="display mb-5 text-xl md:text-2xl">Popular right now</h2>
-          <TitleBrowser scope={{ type: 'all' }} first={first} />
+          {/* On the way to the results page, which makes the request itself. */}
+          {leaving ? <CardGridSkeleton /> : <TitleBrowser scope={{ type: 'all' }} first={first} />}
         </div>
       )}
     </div>
@@ -206,7 +207,7 @@ function Interactive(props: Props) {
   useEffect(() => {
     if (asked) router.replace(`/search/${encodeURIComponent(asked)}`);
   }, [asked, router]);
-  return <View {...props} tab={TABS.find(({ id }) => id === params.get('tab'))?.id || 'all'} />;
+  return <View {...props} tab={TABS.find(({ id }) => id === params.get('tab'))?.id || 'all'} leaving={Boolean(asked)} />;
 }
 
 /** The chosen tab is in the address, which only the browser reads. So the page itself can be stored. */

@@ -38,9 +38,10 @@ const nextConfig: NextConfig = {
       },
       // Pages hold nothing personal: the watchlist lives in the browser. Vercel stores them by their
       // own "revalidate" time; this header is only for Cloudflare. Browsers always ask again.
-      { source: '/((?!api/|_next/|img/|brand/|favicon.ico).*)', headers: [cloudflare(DAY / 2)] },
+      { source: '/((?!api/|_next/|img/|brand/|favicon.ico).*)', headers: [cloudflare(DAY)] },
       // Addresses that end in a TMDB id: one movie, TV show or person.
-      { source: '/(.*-\\d+)', headers: [cloudflare(DAY)] },
+      { source: '/(.*-\\d+)', headers: [cloudflare(14 * DAY)] },
+      { source: '/list/:slug', headers: [cloudflare(14 * DAY)] },
     ];
   },
   async redirects() {

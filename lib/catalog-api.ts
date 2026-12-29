@@ -17,17 +17,33 @@ export class CatalogError extends Error {
 /** "  Dune  PART two" and "dune part two" are the same search, so they share one cache entry. */
 export const normalizeSearch = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase();
 
-export async function catalogGet<T>(path: string, params: CatalogParams = {}, signal?: AbortSignal): Promise<T> {
+// "28,12" and "12,28" ask for the same titles. "," means all of them, "|" any of them.
+const sortIds = (ids: string) => {
+  const mark = ids.includes('|') ? '|' : ',';
+  return ids.includes('|') && ids.includes(',') ? ids : ids.split(mark).sort((a, b) => Number(a) - Number(b)).join(mark);
+};
+
+/**
+ * The one way to write a request: fixed order, small letters, and nothing that is the default.
+ * The API redirects every other way to this one, so equal requests share one cache entry.
+ */
+export function catalogQuery(params: CatalogParams): string {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(params)) {
-    if (value !== undefined && value !== null && value !== '') query.set(name, name === 'query' ? normalizeSearch(String(value)) : String(value));
+    if (value === undefined || value === null || value === '') continue;
+    const text = String(value);
+    if (name === 'page' && text === '1') continue;
+    query.set(name, name === 'query' ? normalizeSearch(text) : name === 'with_genres' || name === 'with_keywords' ? sortIds(text) : text);
   }
-  // A fixed order gives identical requests identical cache entries.
   query.sort();
-  const suffix = query.size ? `?${query}` : '';
+  return query.toString();
+}
+
+export async function catalogGet<T>(path: string, params: CatalogParams = {}, signal?: AbortSignal): Promise<T> {
+  const query = catalogQuery(params);
   let res: Response;
   try {
-    res = await fetch(`/api/catalog/${path}${suffix}`, { signal });
+    res = await fetch(`/api/catalog/${path}${query && `?${query}`}`, { signal });
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new CatalogError(0);

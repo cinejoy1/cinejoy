@@ -30,6 +30,7 @@ export function Button({ variant, size, className, type = 'button', ...props }: 
   return <button type={type} className={buttonClass({ variant, size }, className)} {...props} />;
 }
 
+/** Not loaded in advance: that costs a request for every link on every page. */
 export function ButtonLink({ variant, size, className, ...props }: ComponentProps<typeof Link> & Look) {
-  return <Link className={buttonClass({ variant, size }, className)} {...props} />;
+  return <Link prefetch={false} className={buttonClass({ variant, size }, className)} {...props} />;
 }

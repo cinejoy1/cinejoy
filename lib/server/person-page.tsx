@@ -1,6 +1,6 @@
 import 'server-only';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import PersonPage from '@/components/person/PersonPage';
 import { idFromSlug, personHref } from '../links';
 import { notFoundMetadata, pageMetadata } from '../metadata';
@@ -35,7 +35,6 @@ export function createPersonPage(role: PersonRole) {
     return pageMetadata({
       title: `${person.name} (${label}): Movies & TV Shows`,
       description: person.biography || `${person.name}: movies, TV shows and ${fallback}, with biography and filmography.`,
-      // Every section shows the same person, so they all name one original address.
       path: personHref(person),
       type: 'profile',
       image: person.profile_path
@@ -47,6 +46,9 @@ export function createPersonPage(role: PersonRole) {
   async function Page(props: Props) {
     const data = await load(props);
     if (!data) notFound();
+    // One address per person, in the section they are best known for.
+    const href = personHref(data.person);
+    if (href !== `/${role}/${(await props.params).slug}`) permanentRedirect(href);
     return <PersonPage {...data} role={role} />;
   }
 

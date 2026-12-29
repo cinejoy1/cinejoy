@@ -40,10 +40,15 @@ function ReviewItem({ review, short }: { review: Review; short?: boolean }) {
   );
 }
 
-export default function Reviews({ type, id, firstPage }: { type: MediaType; id: number; firstPage: Page<Review> }) {
+export default function Reviews({ type, id, first, total, pages }: {
+  type: MediaType; id: number;
+  /** The two reviews on the page. The others are requested when the dialog opens. */
+  first: Review[]; total: number; pages: number;
+}) {
   const [open, setOpen] = useState(false);
-  const [reviews, setReviews] = useState(firstPage.results);
-  const [page, setPage] = useState(1);
+  const [reviews, setReviews] = useState(first);
+  // How many pages of reviews are loaded. The two on the page can be all there are.
+  const [page, setPage] = useState(total > first.length ? 0 : 1);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
 
   const loadMore = async () => {
@@ -58,15 +63,20 @@ export default function Reviews({ type, id, firstPage }: { type: MediaType; id: 
     }
   };
 
+  const show = () => {
+    setOpen(true);
+    if (page === 0 && status !== 'loading') loadMore();
+  };
+
   return (
     <>
       <div className="grid gap-4 md:grid-cols-2">
-        {firstPage.results.slice(0, 2).map((review) => (
+        {first.map((review) => (
           <div key={review.id} className="rounded-box border border-line bg-card p-5"><ReviewItem review={review} short /></div>
         ))}
       </div>
-      <Button variant="secondary" aria-haspopup="dialog" onClick={() => setOpen(true)} className="mt-4">
-        Read {firstPage.total_results === 1 ? 'the full review' : `all ${firstPage.total_results} reviews`}
+      <Button variant="secondary" aria-haspopup="dialog" onClick={show} className="mt-4">
+        Read {total === 1 ? 'the full review' : `all ${total} reviews`}
       </Button>
       {open && (
         <Modal label="Reviews from TMDB" onClose={() => setOpen(false)} header>
@@ -76,7 +86,7 @@ export default function Reviews({ type, id, firstPage }: { type: MediaType; id: 
             </div>
             <div className="pt-8 text-center">
               {status === 'error' && <p role="alert" className="mb-3 text-sm text-warn">More reviews could not be loaded.</p>}
-              {page < firstPage.total_pages
+              {page < pages
                 ? <Button variant="secondary" onClick={loadMore} disabled={status === 'loading'}>{status === 'loading' ? 'Loading…' : status === 'error' ? 'Try again' : 'Load more reviews'}</Button>
                 : <p className="text-sm text-mute">That is every review.</p>}
             </div>

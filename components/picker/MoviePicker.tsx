@@ -7,7 +7,7 @@ import { pickTitles, type PickResult } from '@/app/actions';
 import SaveButton from '@/components/cards/SaveButton';
 import TitleCard from '@/components/cards/TitleCard';
 import LoadError from '@/components/LoadError';
-import { Button, ButtonLink } from '@/components/ui/Button';
+import { Button, buttonClass } from '@/components/ui/Button';
 import { chipClass } from '@/components/ui/Chip';
 import EmptyState from '@/components/ui/EmptyState';
 import Rating from '@/components/ui/Rating';
@@ -195,7 +195,7 @@ function Results({ answers, go }: { answers: Answers; go: (answers: Answers, ste
                   {pick.reasons.map((reason) => <li key={reason} className="flex gap-2.5"><Check aria-hidden className="mt-1 size-4 shrink-0 text-lime" />{reason}</li>)}
                 </ul>
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <ButtonLink href={titleHref(pick.title)}>View details</ButtonLink>
+                  <a href={titleHref(pick.title)} className={buttonClass()}>View details</a>
                   {saved && <SaveButton key={codeOf(pick.title)} title={saved} look="glass" />}
                   <Button variant="glass" onClick={another}><RefreshCw aria-hidden />Try another</Button>
                 </div>

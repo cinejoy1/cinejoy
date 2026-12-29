@@ -1,25 +1,26 @@
 import 'server-only';
 import type { MediaType, Movie } from '../tmdb-types';
-import { pickTrailer, truncate } from '../format';
+import { truncate } from '../format';
 import { genresFor, type Genre } from '../genres';
 import { DAILY_TV } from './catalog';
-import { getMovie, getTitles, today, type TmdbParams } from './tmdb';
+import { railTitles } from '../rail-titles';
+import { getTitles, getTitleSummary, TmdbError, today, type TmdbParams } from './tmdb';
 
 /** One slide of the homepage hero. */
 export interface FeaturedMovie {
-  movie: Movie;
+  movie: Pick<Movie, 'id' | 'title' | 'overview' | 'poster_path' | 'backdrop_path' | 'vote_average' | 'vote_count' | 'release_date'>;
   genres: string[];
   runtime?: number;
   trailerKey: string | null;
 }
 
-async function getFeatured(card: Movie): Promise<FeaturedMovie> {
-  const details = await getMovie(card.id);
+async function getFeatured({ id, title, overview, poster_path, backdrop_path, vote_average, vote_count, release_date }: Movie): Promise<FeaturedMovie> {
+  const details = await getTitleSummary('movie', id);
   return {
-    movie: { ...card, overview: truncate(card.overview, 220) },
-    genres: (details?.item.genres || []).slice(0, 3).map(({ name }) => name),
-    runtime: details?.item.runtime,
-    trailerKey: pickTrailer(details?.videos),
+    movie: { id, title, overview: truncate(overview, 220), poster_path, backdrop_path, vote_average, vote_count, release_date },
+    genres: (details?.genres || []).slice(0, 3).map(({ name }) => name),
+    runtime: details?.runtime,
+    trailerKey: details?.trailerKey ?? null,
   };
 }
 
@@ -52,15 +53,18 @@ const ROW_LENGTH = 14;
 const NEW_TV_DAYS = 90;
 
 export async function getHomeData() {
-  // The cards do not show the description, so it is left out of the page.
-  const row = async (type: MediaType, path: string, params?: TmdbParams) =>
-    (await getTitles(type, path, params)).map((title) => ({ ...title, overview: '' }));
+  // An empty row means that TMDB had a problem. Next.js then keeps the previous page.
+  const row = async (type: MediaType, path: string, params?: TmdbParams) => {
+    const titles = await getTitles(type, path, params);
+    if (!titles.length) throw new TmdbError(0, path);
+    return titles;
+  };
 
   const since = new Date(Date.parse(today()) - NEW_TV_DAYS * 86_400_000).toISOString().slice(0, 10);
   const daily = DAILY_TV.split('|').map(Number);
 
   const [trending, popularTV, popular, topRated, weekMovies, weekTV, newTV] = await Promise.all([
-    getTitles('movie', 'trending/movie/day'),
+    row('movie', 'trending/movie/day'),
     row('tv', 'discover/tv', { sort_by: 'popularity.desc', include_adult: false, without_genres: DAILY_TV, 'vote_count.gte': 300 }),
     row('movie', 'movie/popular'),
     row('movie', 'movie/top_rated'),
@@ -71,13 +75,14 @@ export async function getHomeData() {
   const featured = await Promise.all(trending.slice(0, 5).map(getFeatured));
   return {
     featured,
-    trending: trending.map((title) => ({ ...title, overview: '' })),
-    popularTV,
-    topMovies: weekMovies.slice(0, 10),
-    popularMovies: popular.slice(0, ROW_LENGTH),
+    trending: railTitles(trending),
+    promo: trending.slice(5, 8),
+    popularTV: railTitles(popularTV),
+    topMovies: railTitles(weekMovies.slice(0, 10)),
+    popularMovies: railTitles(popular.slice(0, ROW_LENGTH)),
     // News, talk shows and daily soaps are left out, as in the other TV rows.
-    topTV: weekTV.filter(({ genre_ids }) => !genre_ids?.some((id) => daily.includes(id))).slice(0, 10),
-    newTV: newTV.slice(0, ROW_LENGTH),
+    topTV: railTitles(weekTV.filter(({ genre_ids }) => !genre_ids?.some((id) => daily.includes(id))).slice(0, 10)),
+    newTV: railTitles(newTV.slice(0, ROW_LENGTH)),
     genres: await genreTiles([...popular, ...topRated, ...trending]),
   };
 }

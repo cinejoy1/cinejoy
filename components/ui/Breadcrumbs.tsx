@@ -19,7 +19,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
               {index > 0 && <ChevronRight aria-hidden className="size-3.5 shrink-0 text-mute" />}
               {current
                 ? <span aria-current="page" className="truncate text-white">{item.label}</span>
-                : item.href ? <Link href={item.href} className="py-1 hover:text-lime">{item.label}</Link> : <span>{item.label}</span>}
+                : item.href ? <Link href={item.href} prefetch={false} className="py-1 hover:text-lime">{item.label}</Link> : <span>{item.label}</span>}
             </li>
           );
         })}

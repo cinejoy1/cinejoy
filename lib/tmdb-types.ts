@@ -56,10 +56,7 @@ export interface Keyword {
 }
 
 export interface MediaImage {
-  aspect_ratio: number;
   file_path: string;
-  width: number;
-  height: number;
 }
 
 export interface Person {
@@ -74,15 +71,11 @@ export interface Review {
   id: string;
   author: string;
   author_details: {
-    name: string;
-    username: string;
     avatar_path: string;
     rating: number | null;
   };
   content: string;
   created_at: string;
-  updated_at: string;
-  url: string;
 }
 
 export interface TVShow {
@@ -102,7 +95,6 @@ export interface TVShow {
   status: string;
   original_language: string;
   seasons: {
-    id: number;
     name: string;
     overview: string;
     poster_path: string;
@@ -111,7 +103,7 @@ export interface TVShow {
     air_date: string;
   }[];
   episode_run_time: number[];
-  created_by?: { id: number; name: string; profile_path: string | null }[];
+  created_by?: { id: number; name: string; known_for_department?: string }[];
   networks?: { id: number; name: string }[];
 }
 

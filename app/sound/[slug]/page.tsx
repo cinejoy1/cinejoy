@@ -5,8 +5,8 @@ const { generateMetadata, Page } = createPersonPage('sound');
 export { generateMetadata };
 export default Page;
 
-// Built on the first visit, then refreshed at most once a week.
-export const revalidate = 604800;
+// Built on the first visit, then refreshed at most every 14 days.
+export const revalidate = 1209600;
 export function generateStaticParams() {
   return [];
 }

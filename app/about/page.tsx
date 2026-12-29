@@ -22,10 +22,10 @@ export default function AboutPage() {
       <h3>Go beyond genre</h3>
       <p>Follow a film to its director, writer, cinematographer, editor or composer, and see what else they worked on. Theme pages gather titles that share a subject.</p>
       <h3>You choose the filters</h3>
-      <p>We do not build a profile of your taste. The <Link href="/match">Movie Picker</Link> only uses the answers you give it, and your watchlist, favorites and history stay in your own browser.</p>
+      <p>We do not build a profile of your taste. The <Link prefetch={false} href="/match">Movie Picker</Link> only uses the answers you give it, and your watchlist, favorites and history stay in your own browser.</p>
       <h2>Good to know</h2>
       <p>Movie and TV details, posters and ratings come from The Movie Database (TMDB).</p>
-      <p>Cinejoy is free to use and has no accounts. It shows advertising and uses analytics, as our <Link href="/privacy">Privacy Policy</Link> and <Link href="/cookies">Cookie Policy</Link> explain.</p>
+      <p>Cinejoy is free to use and has no accounts. It shows advertising and uses analytics, as our <Link prefetch={false} href="/privacy">Privacy Policy</Link> and <Link prefetch={false} href="/cookies">Cookie Policy</Link> explain.</p>
     </InfoPage>
   );
 }

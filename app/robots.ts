@@ -5,7 +5,10 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: '*',
-      allow: '/',
+      // Scripts and styles stay open even if the host adds a version after "?".
+      allow: ['/', '/_next/static/'],
+      // Search results and filtered views: endless addresses without content of their own.
+      disallow: ['/search/', '/*?'],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   };

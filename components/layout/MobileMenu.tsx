@@ -12,7 +12,7 @@ export default function MobileMenu({ pathname, onClose }: { pathname: string; on
           <ul>
             {[...MAIN_NAV, { name: 'Watchlist', href: '/library' }].map((link) => (
               <li key={link.href} className="border-b border-line">
-                <Link href={link.href} onClick={onClose} aria-current={isActive(link, pathname) ? 'page' : undefined} className="display flex min-h-13 items-center text-xl aria-[current]:text-lime">
+                <Link href={link.href} prefetch={false} onClick={onClose} aria-current={isActive(link, pathname) ? 'page' : undefined} className="display flex min-h-13 items-center text-xl aria-[current]:text-lime">
                   {link.name}
                 </Link>
               </li>
@@ -20,7 +20,7 @@ export default function MobileMenu({ pathname, onClose }: { pathname: string; on
           </ul>
           <ul className="mt-5 grid grid-cols-2 gap-x-4">
             {INFO_NAV.map((link) => (
-              <li key={link.href}><Link href={link.href} onClick={onClose} className="flex min-h-11 items-center text-soft">{link.name}</Link></li>
+              <li key={link.href}><Link href={link.href} prefetch={false} onClick={onClose} className="flex min-h-11 items-center text-soft">{link.name}</Link></li>
             ))}
           </ul>
         </nav>

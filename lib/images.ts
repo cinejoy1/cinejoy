@@ -1,16 +1,20 @@
 export const TMDB_IMAGES = 'https://image.tmdb.org/t/p/';
 
-// Widths that TMDB offers for posters, portraits and scenes alike.
-const WIDTHS = [92, 154, 185, 300, 342, 500, 780, 1280];
+type Size = 'w92' | 'w185' | 'w342' | 'w500' | 'w780' | 'w1280';
 
 /** Address of a TMDB picture. "size" is one of TMDB's fixed widths. */
-export function tmdbImage(path: string, size: 'w92' | 'w185' | 'w342' | 'w500' | 'w780' | 'w1280'): string {
+export function tmdbImage(path: string, size: Size): string {
   return `${TMDB_IMAGES}${size}${path}`;
 }
 
-/** The same picture in the smallest size that fills "width". The size in "src" is the largest one used. */
-export function tmdbImageFor(src: string, width: number): string {
+// The smaller size that a normal screen needs where a sharp screen needs the larger one.
+// The other sizes are used alone: a second one would only make the page heavier.
+const SMALLER: Partial<Record<string, Size>> = { w342: 'w185', w500: 'w342' };
+
+/** The sizes the browser may choose from, or undefined when there is only one. */
+export function tmdbSrcSet(src: string): string | undefined {
+  if (!src.startsWith(TMDB_IMAGES)) return undefined;
   const [size, file] = src.slice(TMDB_IMAGES.length).split('/');
-  const largest = Number(size.slice(1));
-  return `${TMDB_IMAGES}w${WIDTHS.find((entry) => entry >= width && entry <= largest) ?? largest}/${file}`;
+  const smaller = SMALLER[size];
+  return smaller && `${TMDB_IMAGES}${smaller}/${file} ${smaller.slice(1)}w, ${src} ${size.slice(1)}w`;
 }

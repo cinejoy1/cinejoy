@@ -3,7 +3,7 @@ import { buildSources, feedKey, readFilters, type BrowseScope, type FeedItem, ty
 import type { FirstPages } from '../title-feed';
 import { normalizeSearch } from '../catalog-api';
 import type { Page } from '../tmdb-types';
-import { tmdb, today, type TmdbParams } from './tmdb';
+import { tmdb, TmdbError, today, type TmdbParams } from './tmdb';
 
 // Fewer votes than this and a perfect 10 usually means one person voted.
 const MIN_VOTES = { movie: 300, tv: 200 };
@@ -50,5 +50,7 @@ export async function getFirstPages(scope: BrowseScope): Promise<FirstPages> {
   const filters = readFilters(new URLSearchParams(), scope);
   const sources: FeedSource[] = buildSources(scope, filters);
   const pages = await Promise.all(sources.map(({ path, params }) => fetchCatalog<Page<FeedItem>>(path, { ...params, page: 1 })));
+  // Only a theme can really have no titles. Anything else means that TMDB had a problem.
+  if (!scope.keywordId && !pages.some(({ results }) => results.length)) throw new TmdbError(0, sources[0]?.path || 'discover');
   return { key: feedKey(sources, filters.sort), pages: pages.map(slim) };
 }

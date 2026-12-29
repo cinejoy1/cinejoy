@@ -2,6 +2,8 @@ import type { NextRequest } from 'next/server';
 import { checkContact } from '@/lib/contact';
 import { deliverContact, isContactConfigured } from '@/lib/server/contact';
 
+export const maxDuration = 20;
+
 const MAX_BODY = 20_000;
 const MIN_FILL_MS = 2000;
 const WINDOW_MS = 10 * 60 * 1000;
