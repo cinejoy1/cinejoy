@@ -1,4 +1,4 @@
-# FlixTor Phase 2: Test Results
+# Cinejoy Phase 2: Test Results
 
 December 25, 2026. All tests ran on a local production build, in headless Chrome, with ads and analytics blocked. Nothing was tested on the live site, because nothing was deployed.
 

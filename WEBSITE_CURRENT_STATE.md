@@ -1,4 +1,4 @@
-# Cinejoy (formerly FlixTor): Current State
+# Cinejoy: Current State
 
 Updated December 25, 2026, after the Phase 4 audit. **The live site still runs the old version (commit `acbafd1`).** The tables below describe the local version. What changed is in `PHASE_3_IMPLEMENTATION_REPORT.md`; tests are in `PHASE_3_TEST_RESULTS.md`. The Phase 1 findings are in `WEBSITE_FULL_AUDIT.md`, and deployment steps in `PHASE_2_5_DEPLOYMENT_READINESS_REPORT.md`.
 
@@ -15,7 +15,8 @@ Updated December 25, 2026, after the Phase 4 audit. **The live site still runs t
 | Other domains | `flixtor.plus` still shows the old site and does not redirect yet. The player stays on `play.flixtor.plus` by the owner's decision of December 26, 2026. `cinejoy.pk` shows an existing streaming site named Cinejoy; its owner is not confirmed |
 | Framework | Next.js 15.5.31, React 19.2.6, TypeScript 5.9.3, Tailwind CSS 4.3.5 |
 | Package manager | pnpm 11.23.0, fixed in `package.json`; Node.js 24 |
-| Movie and TV data | TMDB API, called only from the server |
+| Movie and TV data | TMDB API, called only from the server through `lib/server/tmdb.ts`, which also sets how long answers are kept |
+| Caching | Pages are stored for 12 hours to 7 days; TMDB pictures load straight from TMDB. Cloudflare rules and the step after each deployment: `PHASE_2_CLOUDFLARE_CACHING_PLAN.md` |
 | Lists | 8 files in `content/lists/`, rewritten for Cinejoy on December 25, 2026 |
 | Articles | 8 files in `content/articles/`, rewritten for Cinejoy on December 25, 2026; signed "Cinejoy" |
 | Design | Tokens in `app/globals.css`, components in `components/`; see `PHASE_3_DESIGN_SYSTEM.md` |

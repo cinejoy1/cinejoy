@@ -2,16 +2,18 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import TitlePage from '@/components/title/TitlePage';
 import { yearOf } from '@/lib/format';
-import { idFromSlug, titleHref } from '@/lib/links';
+import { idFromSlug, slugify, titleHref } from '@/lib/links';
 import { notFoundMetadata, pageMetadata } from '@/lib/metadata';
-import { getTVShow } from '@/lib/server/tmdb';
+import { getTVShow, getTitles } from '@/lib/server/tmdb';
 
 type Props = { params: Promise<{ tvSlug: string }> };
 
-// Built on the first visit, then refreshed at most every six hours.
-export const revalidate = 21600;
-export function generateStaticParams() {
-  return [];
+// This week's trending titles are built in advance, all others on their first visit.
+// A page is then renewed at most once a week. An unknown id is stored as a 404 in the same way.
+export const revalidate = 604800;
+export async function generateStaticParams() {
+  const trending = await getTitles('tv', 'trending/tv/week').catch(() => []);
+  return trending.map(({ id, title }) => ({ tvSlug: slugify(title, id) }));
 }
 
 async function load({ params }: Props) {

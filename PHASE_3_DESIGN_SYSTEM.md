@@ -93,7 +93,7 @@ Poster grids choose their number of columns by the available width, not by break
 | `EmptyState`, `Skeleton`, `CardGridSkeleton` | Empty and loading states |
 | `ReadMore`, `CopyButton` | Long texts, copying |
 
-**Cards** (`components/cards/`): `TitleCard` (movies and TV), `RankedCard` (a `TitleCard` with a large top 10 number), `PersonCard`, `CollectionCard`, `ArticleCard`, `SaveButton` (watchlist), `FavoriteButton`.
+**Cards** (`components/cards/`): `TitleCard` (movies and TV), `RankedCard` (a `TitleCard` with a large top 10 number), `PersonCard`, `CollectionCard`, `ArticleCard`, `SaveButton` (watchlist), `FavoriteButton`. Use `TmdbImage` for TMDB pictures (it skips Vercel image resizing), and `prefetch={false}` on links inside grids and rows.
 
 **Site frame** (`components/layout/`): `SiteHeader` with the phone bar, `MobileMenu`, `SiteFooter`, `InfoPage` (legal and About pages), and `StartWhenLoaded`, which avoids a React bug on slow connections and must stay around the whole page. The menu items are in `lib/nav.ts`.
 

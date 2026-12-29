@@ -17,7 +17,7 @@ export default function SectionHeading({ title, text, more, id }: Props) {
         {text && <p className="mt-1.5 max-w-2xl text-[0.9375rem] text-soft">{text}</p>}
       </div>
       {more && (
-        <Link href={more.href} className="group inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-lime hover:text-lime-hi">
+        <Link href={more.href} prefetch={false} className="group inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-lime hover:text-lime-hi">
           {more.label}
           <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" />
         </Link>

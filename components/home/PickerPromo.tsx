@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import TmdbImage from '@/components/ui/TmdbImage';
 import { ButtonLink } from '@/components/ui/Button';
 import { tmdbImage } from '@/lib/images';
 import type { Movie } from '@/lib/tmdb-types';
@@ -23,7 +23,7 @@ export default function PickerPromo({ posters }: { posters: Movie[] }) {
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             {STARTERS.map(({ label, href }) => (
-              <ButtonLink key={href} href={href} size="sm" className="rounded-full border border-ink/30 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-lime">{label}</ButtonLink>
+              <ButtonLink key={href} href={href} prefetch={false} size="sm" className="rounded-full border border-ink/30 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-lime">{label}</ButtonLink>
             ))}
           </div>
           <ButtonLink href="/match" variant="dark" size="lg" className="mt-6">Start the picker</ButtonLink>
@@ -35,7 +35,7 @@ export default function PickerPromo({ posters }: { posters: Movie[] }) {
               className="absolute top-9 aspect-[2/3] w-[10.5rem] overflow-hidden rounded-art shadow-2xl ring-4 ring-ink lg:w-[12.5rem]"
               style={{ left: `${index * 25 + 3}%`, transform: `rotate(${(index - 1) * 5}deg) translateY(${index === 1 ? 0 : 22}px)`, zIndex: index === 1 ? 3 : index }}
             >
-              <Image src={tmdbImage(movie.poster_path, 'w342')} alt="" fill sizes="200px" className="object-cover" />
+              <TmdbImage src={tmdbImage(movie.poster_path, 'w342')} alt="" fill sizes="200px" className="object-cover" />
             </div>
           ))}
         </div>

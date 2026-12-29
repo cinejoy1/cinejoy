@@ -173,7 +173,7 @@ Ads and analytics run on Previews too, so the popunder can open while you test.
 ### 4. Production
 
 1. Merge the branch into `main` at a quiet time. Vercel builds and publishes it.
-2. Repeat the checks on `https://flixtor.plus`. Also open `https://www.flixtor.plus` (it should forward) and `/finder` (it should open `/search`).
+2. Repeat the checks on `https://cinejoy.media`. Also open `https://www.cinejoy.media` (it should forward) and `/finder` (it should open `/search`).
 3. Watch the Vercel error logs for the first hour, then once a day for a week.
 4. Watch Vercel's picture and function usage during the first week.
 

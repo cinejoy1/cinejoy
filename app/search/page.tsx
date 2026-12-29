@@ -1,6 +1,8 @@
-import { redirect } from 'next/navigation';
 import SearchView from '@/components/search/SearchView';
 import { pageMetadata } from '@/lib/metadata';
+import { getFirstPages } from '@/lib/server/catalog';
+
+export const revalidate = 43200;
 
 export const metadata = pageMetadata({
   title: 'Search Movies, TV Shows & People',
@@ -9,9 +11,6 @@ export const metadata = pageMetadata({
   index: false,
 });
 
-export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string | string[] }> }) {
-  const { q } = await searchParams;
-  const query = (Array.isArray(q) ? q[0] : q)?.trim().slice(0, 100);
-  if (query) redirect(`/search/${encodeURIComponent(query)}`);
-  return <SearchView query="" hits={[]} />;
+export default async function SearchPage() {
+  return <SearchView query="" hits={[]} first={await getFirstPages({ type: 'all' })} />;
 }

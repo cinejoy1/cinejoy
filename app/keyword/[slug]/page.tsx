@@ -11,7 +11,7 @@ import { findKeyword } from '@/lib/server/keywords';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const revalidate = 86400;
+export const revalidate = 43200;
 export function generateStaticParams() {
   return [];
 }

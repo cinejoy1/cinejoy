@@ -9,10 +9,22 @@ import { pickTrailer } from '../format';
 
 const BASE_URL = 'https://api.themoviedb.org/3';
 const TIMEOUT_MS = 8000;
-const MAX_ATTEMPTS = 3;
+const MAX_ATTEMPTS = 2;
 
-export const HOUR = 3600;
+const HOUR = 3600;
 export const DAY = 86400;
+
+/** How long an answer may be reused, in seconds. The only place that decides this. */
+export function ttlFor(path: string): number {
+  if (/^(search\/)?keyword|^(genre|configuration)\b/.test(path)) return 30 * DAY;
+  if (/^(discover|trending)\/|^(movie|tv)\/(popular|top_rated|now_playing|upcoming)$/.test(path)) return 12 * HOUR;
+  if (path.startsWith('search/')) return DAY;
+  return 7 * DAY; // Details of one title, season or person.
+}
+
+// Part of every cache key, so no stored answer can be used for longer than 180 days.
+// TMDB's terms allow six months.
+const cachePeriod = () => String(Math.floor(Date.now() / (180 * DAY * 1000)));
 
 export type TmdbParams = Record<string, string | number | boolean | null | undefined>;
 
@@ -30,19 +42,28 @@ export class TmdbError extends Error {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function tmdb<T>(path: string, params: TmdbParams = {}, revalidate = HOUR): Promise<T> {
-  const key = process.env.TMDB_API_KEY;
-  if (!key) throw new Error('TMDB_API_KEY is not set. See .env.example.');
-
+/** Equal requests get equal cache entries, whatever the order of their parameters. */
+export function tmdb<T>(path: string, params: TmdbParams = {}, revalidate = ttlFor(path)): Promise<T> {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(params)) {
     if (value !== undefined && value !== null && value !== '') query.set(name, String(value));
   }
+  query.sort();
+  return request(path, query.toString(), revalidate) as Promise<T>;
+}
+
+// cache() shares one answer between all parts of a page. Next.js stores only answers with
+// status 200. When a stored answer is due for renewal and TMDB fails, the error below makes
+// Next.js keep the page or answer it already has.
+const request = cache(async (path: string, search: string, revalidate: number): Promise<unknown> => {
+  const key = process.env.TMDB_API_KEY;
+  if (!key) throw new Error('TMDB_API_KEY is not set. See .env.example.');
+
+  const query = new URLSearchParams(search);
   // v4 tokens are JWTs and are sent as a header. v3 keys go in the query.
-  const headers: Record<string, string> = { Accept: 'application/json' };
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-Cache-Period': cachePeriod() };
   if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
   else query.set('api_key', key);
-  query.sort();
 
   let status = 0;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
@@ -53,7 +74,7 @@ export async function tmdb<T>(path: string, params: TmdbParams = {}, revalidate 
         signal: AbortSignal.timeout(TIMEOUT_MS),
         next: { revalidate },
       });
-      if (res.ok) return (await res.json()) as T;
+      if (res.ok) return await res.json();
       status = res.status;
       retryAfter = Number(res.headers.get('retry-after')) || 0;
     } catch {
@@ -64,7 +85,7 @@ export async function tmdb<T>(path: string, params: TmdbParams = {}, revalidate 
     await wait(Math.min(retryAfter * 1000 || 300 * attempt, 2000));
   }
   throw new TmdbError(status, path);
-}
+});
 
 /** Like tmdb(), but returns null when TMDB says the item does not exist. */
 export async function tmdbOrNull<T>(path: string, params?: TmdbParams, revalidate?: number): Promise<T | null> {
@@ -145,7 +166,6 @@ export const getMovie = cache(async (id: number): Promise<TitleDetails<Movie> | 
   const data = await tmdbOrNull<Movie & DetailExtras & { keywords?: { keywords?: Keyword[] } }>(
     `movie/${id}`,
     { language: 'en-US', append_to_response: APPEND, include_image_language: 'en,null' },
-    6 * HOUR,
   );
   if (!data) return null;
   const { keywords, ...rest } = data;
@@ -156,7 +176,6 @@ export const getTVShow = cache(async (id: number): Promise<TitleDetails<TVShow> 
   const data = await tmdbOrNull<TVShow & DetailExtras & { keywords?: { results?: Keyword[] } }>(
     `tv/${id}`,
     { language: 'en-US', append_to_response: APPEND, include_image_language: 'en,null' },
-    6 * HOUR,
   );
   if (!data) return null;
   const { keywords, ...rest } = data;
@@ -168,7 +187,6 @@ export async function getTitleSummary(type: MediaType, id: number): Promise<Titl
   const data = await tmdbOrNull<Movie & { episode_run_time?: number[]; videos?: { results?: Video[] } }>(
     `${type}/${id}`,
     { language: 'en-US', append_to_response: 'videos' },
-    DAY,
   );
   if (!data) return null;
   return {
@@ -180,8 +198,8 @@ export async function getTitleSummary(type: MediaType, id: number): Promise<Titl
   };
 }
 
-export async function getTitles(type: MediaType, path: string, params: TmdbParams = {}): Promise<Movie[]> {
-  const data = await tmdb<Page<Movie>>(path, { language: 'en-US', ...params });
+export async function getTitles(type: MediaType, path: string, params: TmdbParams = {}, revalidate?: number): Promise<Movie[]> {
+  const data = await tmdb<Page<Movie>>(path, { language: 'en-US', ...params }, revalidate);
   return data.results
     .filter((item) => item.poster_path && item.backdrop_path)
     .map((item) => toCard(item, type));

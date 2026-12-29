@@ -5,7 +5,7 @@ import { countTitles, listCategory, listHref, type MovieList } from '@/lib/conte
 /** "large" fills a wide space, for the first card of a section. */
 export default function CollectionCard({ list, large, heading: Heading = 'h3' }: { list: MovieList; large?: boolean; heading?: 'h2' | 'h3' }) {
   return (
-    <Link href={listHref(list)} className={`group relative flex h-full flex-col justify-end overflow-hidden rounded-box bg-card ring-1 ring-white/8 transition-shadow hover:ring-2 hover:ring-lime ${large ? 'min-h-72 md:min-h-[25rem]' : 'min-h-60'}`}>
+    <Link href={listHref(list)} prefetch={false} className={`group relative flex h-full flex-col justify-end overflow-hidden rounded-box bg-card ring-1 ring-white/8 transition-shadow hover:ring-2 hover:ring-lime ${large ? 'min-h-72 md:min-h-[25rem]' : 'min-h-60'}`}>
       <Image
         src={list.coverImage}
         alt=""

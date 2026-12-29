@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import Image from 'next/image';
+import TmdbImage from '@/components/ui/TmdbImage';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Search } from 'lucide-react';
 import Modal from '@/components/ui/Modal';
@@ -24,7 +24,7 @@ interface Option {
   image?: string;
 }
 
-const WAIT_MS = 280;
+const WAIT_MS = 400;
 const GROUPS = ['Movies & TV shows', 'People', 'Collections & articles'];
 
 const SHORTCUTS: Option[] = [
@@ -169,7 +169,7 @@ export default function SearchPalette({ onClose }: { onClose: () => void }) {
               >
                 {searchable && option.key !== 'all' && (
                   <span className="relative h-14 w-10 shrink-0 overflow-hidden rounded bg-raised">
-                    {option.image && <Image src={option.image} alt="" fill sizes="40px" className="object-cover" />}
+                    {option.image && <TmdbImage src={option.image} alt="" fill sizes="40px" className="object-cover" />}
                   </span>
                 )}
                 <span className="min-w-0 flex-1">

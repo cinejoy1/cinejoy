@@ -4,7 +4,7 @@ import type { BrowseScope } from '@/lib/browse';
 import { pageMetadata } from '@/lib/metadata';
 import { getFirstPages } from '@/lib/server/catalog';
 
-export const revalidate = 3600;
+export const revalidate = 43200;
 
 export const metadata = pageMetadata({
   title: 'Browse TV Shows by Genre, Year & Rating',

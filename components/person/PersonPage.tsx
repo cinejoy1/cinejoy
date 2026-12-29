@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import TmdbImage from '@/components/ui/TmdbImage';
 import TitleCard from '@/components/cards/TitleCard';
 import Filmography, { type FilmEntry } from '@/components/person/Filmography';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
@@ -80,7 +80,7 @@ export default function PersonPage({ person, movies, shows, role }: { person: Pe
       <header className="grid grid-cols-[7.5rem_1fr] gap-x-5 gap-y-6 pt-2 pb-4 md:grid-cols-[16rem_1fr] md:gap-x-10">
         <div className="relative aspect-[4/5] self-start overflow-hidden rounded-art bg-card ring-1 ring-white/10 md:row-span-2">
           {person.profile_path
-            ? <Image src={tmdbImage(person.profile_path, 'w500')} alt={person.name} fill priority sizes="(max-width: 768px) 120px, 256px" className="object-cover object-top" />
+            ? <TmdbImage src={tmdbImage(person.profile_path, 'w500')} alt={person.name} fill priority sizes="(max-width: 768px) 120px, 256px" className="object-cover object-top" />
             : <span className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-mute">No photo</span>}
         </div>
         <div className="self-end md:self-start">

@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import TmdbImage from '@/components/ui/TmdbImage';
 import Link from 'next/link';
 import { Play } from 'lucide-react';
 import AdSlot from '@/components/ads/AdSlot';
@@ -49,7 +49,7 @@ function People({ people, max = 4 }: { people: { id: number; name: string; job?:
   return unique.map((person, index) => (
     <span key={person.id}>
       {index > 0 && ', '}
-      <Link href={personHref(person)} className="underline decoration-line underline-offset-4 hover:text-lime hover:decoration-lime">{person.name}</Link>
+      <Link href={personHref(person)} prefetch={false} className="underline decoration-line underline-offset-4 hover:text-lime hover:decoration-lime">{person.name}</Link>
     </span>
   ));
 }
@@ -122,7 +122,7 @@ export default function TitlePage(props: Props) {
 
   const poster = item.poster_path && (
     <PictureButton pictures={pictures} label={`Enlarge the poster of ${name}`} className="w-full overflow-hidden rounded-art ring-1 ring-white/15">
-      <Image src={tmdbImage(item.poster_path, 'w500')} alt={`${name} poster`} width={500} height={750} priority sizes="(max-width: 768px) 112px, 288px" className="aspect-[2/3] w-full object-cover" />
+      <TmdbImage src={tmdbImage(item.poster_path, 'w500')} alt={`${name} poster`} width={500} height={750} priority sizes="(max-width: 768px) 112px, 288px" className="aspect-[2/3] w-full object-cover" />
     </PictureButton>
   );
 
@@ -131,7 +131,7 @@ export default function TitlePage(props: Props) {
       <header className="relative isolate">
         <div className="absolute inset-x-0 top-0 -z-10 h-[24rem] overflow-hidden md:h-[34rem]">
           {item.backdrop_path && (
-            <Image src={tmdbImage(item.backdrop_path, 'w1280')} alt="" fill priority sizes="100vw" className="object-cover object-[50%_20%]" />
+            <TmdbImage src={tmdbImage(item.backdrop_path, 'w1280')} alt="" fill priority sizes="100vw" className="object-cover object-[50%_20%]" />
           )}
           <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/65 to-ink/45" />
           <div className="absolute inset-0 hidden bg-linear-to-r from-ink/85 to-transparent to-75% md:block" />
@@ -201,7 +201,7 @@ export default function TitlePage(props: Props) {
                     {images.backdrops.map((image, index) => (
                       <li key={image.file_path} className="w-60 sm:w-72">
                         <PictureButton pictures={pictures} start={firstScene + index} label={`Enlarge picture ${index + 1}`} className="relative aspect-video w-full overflow-hidden rounded-art ring-1 ring-white/8 hover:ring-2 hover:ring-lime">
-                          <Image src={tmdbImage(image.file_path, 'w500')} alt={`${name}, picture ${index + 1}`} fill sizes="288px" className="object-cover" />
+                          <TmdbImage src={tmdbImage(image.file_path, 'w500')} alt={`${name}, picture ${index + 1}`} fill sizes="288px" className="object-cover" />
                         </PictureButton>
                       </li>
                     ))}

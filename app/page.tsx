@@ -16,8 +16,8 @@ import { getHomeData } from '@/lib/server/home';
 import { SITE_NAME } from '@/lib/site';
 import type { Movie } from '@/lib/tmdb-types';
 
-// Refreshed at most once an hour, for all visitors together.
-export const revalidate = 3600;
+// Refreshed at most every twelve hours, for all visitors together.
+export const revalidate = 43200;
 
 const TITLE = `${SITE_NAME}: Discover Movies & TV Shows`;
 // The name is already in the title, so the "| Cinejoy" ending is left out here.

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import TmdbImage from '@/components/ui/TmdbImage';
 import SaveButton from '@/components/cards/SaveButton';
 import TrailerButton from '@/components/title/TrailerButton';
 import { ButtonLink } from '@/components/ui/Button';
@@ -24,7 +24,7 @@ export default function HomeHero({ slides }: { slides: FeaturedMovie[] }) {
 
   return (
     <section aria-label="Trending today" className="relative isolate overflow-hidden border-b border-line/60">
-      <Image
+      <TmdbImage
         key={movie.id}
         src={tmdbImage(movie.backdrop_path, 'w1280')}
         alt=""
@@ -67,7 +67,7 @@ export default function HomeHero({ slides }: { slides: FeaturedMovie[] }) {
                 )}
               >
                 <span className="relative h-15 w-10 shrink-0 overflow-hidden rounded">
-                  <Image src={tmdbImage(entry.movie.poster_path, 'w92')} alt="" fill sizes="40px" className="object-cover" />
+                  <TmdbImage src={tmdbImage(entry.movie.poster_path, 'w92')} alt="" fill sizes="40px" className="object-cover" />
                 </span>
                 <span className={cn('line-clamp-2 text-sm font-semibold', position === index ? 'text-lime' : 'text-white')}>{entry.movie.title}</span>
               </button>

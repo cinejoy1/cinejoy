@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 
 const SECURITY_HEADERS = [
-  // No includeSubDomains or preload: play.flixtor.plus is a separate service.
+  // No includeSubDomains or preload: a subdomain may belong to a separate service.
   { key: 'Strict-Transport-Security', value: 'max-age=63072000' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
@@ -12,24 +12,34 @@ const SECURITY_HEADERS = [
   { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
 ];
 
+const DAY = 86400;
+const cloudflare = (seconds: number) => ({
+  key: 'Cloudflare-CDN-Cache-Control', value: `public, max-age=${seconds}, stale-while-revalidate=${DAY}`,
+});
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Stored pages are never used for longer than 180 days, as TMDB's terms require.
+  expireTime: 180 * DAY,
   images: {
-    remotePatterns: [
-      { protocol: 'https', hostname: 'image.tmdb.org', port: '', pathname: '/t/p/**' },
-    ],
-    // A TMDB image address always shows the same picture, so resized copies can be kept.
-    minimumCacheTTL: 31 * 24 * 3600,
+    // Only our own pictures are resized here. TMDB pictures come straight from TMDB: components/ui/TmdbImage.tsx.
+    minimumCacheTTL: 31 * DAY,
   },
   async headers() {
     return [
       { source: '/:path*', headers: SECURITY_HEADERS },
       {
         // File names here do not change with their content, so they cannot be kept forever.
-        source: '/:folder(img|brand)/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+        // Next.js itself marks everything in /_next/static as immutable.
+        source: '/:folder(img|brand|favicon.ico)/:path*',
+        headers: [{ key: 'Cache-Control', value: `public, max-age=${7 * DAY}, stale-while-revalidate=${30 * DAY}` }],
       },
+      // Pages hold nothing personal: the watchlist lives in the browser. Vercel stores them by their
+      // own "revalidate" time; this header is only for Cloudflare. Browsers always ask again.
+      { source: '/((?!api/|_next/|img/|brand/|favicon.ico).*)', headers: [cloudflare(DAY / 2)] },
+      // Addresses that end in a TMDB id: one movie, TV show or person.
+      { source: '/(.*-\\d+)', headers: [cloudflare(DAY)] },
     ];
   },
   async redirects() {

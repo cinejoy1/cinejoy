@@ -6,6 +6,12 @@ import { pageMetadata } from '@/lib/metadata';
 
 type Props = { params: Promise<{ query: string }> };
 
+// Built on the first visit to a search, then reused for a day.
+export const revalidate = 86400;
+export function generateStaticParams() {
+  return [];
+}
+
 async function readQuery({ params }: Props): Promise<string> {
   const { query } = await params;
   try {

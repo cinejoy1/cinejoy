@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import TmdbImage from '@/components/ui/TmdbImage';
 import Link from 'next/link';
 import SaveButton from '@/components/cards/SaveButton';
 import Rating from '@/components/ui/Rating';
@@ -29,10 +29,10 @@ export default function TitleCard({ item, type = mediaTypeOf(item), showType, pr
 
   return (
     <article className="group/card relative">
-      <Link href={titleHref(item, type)} className="block">
+      <Link href={titleHref(item, type)} prefetch={false} className="block">
         <div className="relative aspect-[2/3] overflow-hidden rounded-art bg-card ring-1 ring-white/8 transition-shadow duration-200 group-hover/card:ring-2 group-hover/card:ring-lime">
           {item.poster_path ? (
-            <Image src={tmdbImage(item.poster_path, 'w342')} alt={`${name} poster`} fill sizes={sizes} priority={priority} className="object-cover" />
+            <TmdbImage src={tmdbImage(item.poster_path, 'w342')} alt={`${name} poster`} fill sizes={sizes} priority={priority} className="object-cover" />
           ) : (
             <span className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-soft">{name}</span>
           )}

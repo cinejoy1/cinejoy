@@ -1,10 +1,14 @@
 import type { NextRequest } from 'next/server';
 import { CATALOG_RULES } from '@/lib/server/catalog-rules';
 import { fetchCatalog } from '@/lib/server/catalog';
-import { TmdbError, type TmdbParams } from '@/lib/server/tmdb';
+import { TmdbError, ttlFor, type TmdbParams } from '@/lib/server/tmdb';
 
+// A wrong address stays wrong, so the CDN may answer it. Temporary failures are never stored.
 function failure(status: number, message: string) {
-  return Response.json({ error: message }, { status, headers: { 'Cache-Control': 'no-store' } });
+  const headers: Record<string, string> = status === 400 || status === 404
+    ? { 'Cache-Control': 'public, max-age=300', 'CDN-Cache-Control': 'public, s-maxage=86400' }
+    : { 'Cache-Control': 'no-store' };
+  return Response.json({ error: message }, { status, headers });
 }
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
@@ -22,12 +26,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   }
 
   try {
-    const data = await fetchCatalog(path, query, rule.ttl);
+    const data = await fetchCatalog(path, query);
+    const ttl = ttlFor(path);
     return Response.json(data, {
       headers: {
         // Browsers keep it briefly; the CDN keeps it longer and refreshes in the background.
         'Cache-Control': 'public, max-age=300',
-        'CDN-Cache-Control': `public, s-maxage=${rule.ttl}, stale-while-revalidate=${rule.ttl * 4}`,
+        'CDN-Cache-Control': `public, s-maxage=${ttl}, stale-while-revalidate=${ttl}`,
       },
     });
   } catch (error) {

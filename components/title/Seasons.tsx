@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import TmdbImage from '@/components/ui/TmdbImage';
 import { Play } from 'lucide-react';
 import LoadError from '@/components/LoadError';
 import { Button, buttonClass } from '@/components/ui/Button';
@@ -82,7 +82,7 @@ export default function Seasons({ showId, seasons }: { showId: number; seasons: 
               className={cn('flex w-44 shrink-0 items-center gap-3 rounded-ctl border bg-card p-2 text-left transition-colors', entry.season_number === number ? 'border-lime' : 'border-line hover:border-lime/50')}
             >
               <span className="relative h-16 w-11 shrink-0 overflow-hidden rounded bg-raised">
-                {entry.poster_path && <Image src={tmdbImage(entry.poster_path, 'w92')} alt="" fill sizes="44px" className="object-cover" />}
+                {entry.poster_path && <TmdbImage src={tmdbImage(entry.poster_path, 'w92')} alt="" fill sizes="44px" className="object-cover" />}
               </span>
               <span className="min-w-0">
                 <span className={cn('line-clamp-2 text-sm leading-tight font-semibold', entry.season_number === number && 'text-lime')}>{nameOf(entry)}</span>
@@ -109,7 +109,7 @@ export default function Seasons({ showId, seasons }: { showId: number; seasons: 
             {(all ? episodes : episodes.slice(0, FIRST)).map((episode) => (
               <li key={episode.id} className="flex gap-4 rounded-box border border-line bg-card p-3 max-sm:flex-wrap">
                 <div className="relative aspect-video w-32 shrink-0 self-start overflow-hidden rounded-ctl bg-raised sm:w-44">
-                  {episode.still_path && <Image src={tmdbImage(episode.still_path, 'w342')} alt="" fill sizes="(max-width: 640px) 128px, 176px" className="object-cover" />}
+                  {episode.still_path && <TmdbImage src={tmdbImage(episode.still_path, 'w342')} alt="" fill sizes="(max-width: 640px) 128px, 176px" className="object-cover" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="leading-snug font-semibold"><span className="text-lime">{episode.episode_number}.</span> {episode.name || `Episode ${episode.episode_number}`}</h3>

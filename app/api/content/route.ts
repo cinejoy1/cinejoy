@@ -4,5 +4,5 @@ import { contentIndex } from '@/lib/content';
 export const dynamic = 'force-static';
 
 export function GET() {
-  return Response.json(contentIndex, { headers: { 'Cache-Control': 'public, max-age=3600' } });
+  return Response.json(contentIndex, { headers: { 'Cache-Control': 'public, max-age=3600', 'CDN-Cache-Control': 'public, s-maxage=86400' } });
 }

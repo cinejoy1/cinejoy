@@ -9,7 +9,7 @@ import { getFirstPages } from '@/lib/server/catalog';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const revalidate = 3600;
+export const revalidate = 43200;
 
 export function generateStaticParams() {
   return GENRES.map(({ slug }) => ({ slug }));

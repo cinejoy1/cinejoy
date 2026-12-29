@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
+import TmdbImage from '@/components/ui/TmdbImage';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { buttonClass } from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
@@ -37,7 +37,7 @@ export default function PictureButton({ pictures, start = 0, label, className, c
         >
           <div>
             <div className="relative h-[min(76dvh,46rem)]">
-              <Image key={picture.src} src={picture.src} alt={picture.alt} fill sizes="100vw" className="bg-black object-contain" />
+              <TmdbImage key={picture.src} src={picture.src} alt={picture.alt} fill sizes="100vw" className="bg-black object-contain" />
             </div>
             {pictures.length > 1 && (
               <div className="flex items-center justify-center gap-4 border-t border-line p-2">

@@ -1,7 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import type { Movie, Person } from '../tmdb-types';
-import { DAY, tmdbOrNull, toCard } from './tmdb';
+import { tmdbOrNull, toCard } from './tmdb';
 
 export interface PersonDetails extends Person {
   birthday: string | null;
@@ -29,7 +29,6 @@ export const getPerson = cache(
     const data = await tmdbOrNull<PersonDetails & { movie_credits?: RawCredits; tv_credits?: RawCredits }>(
       `person/${id}`,
       { language: 'en-US', append_to_response: 'movie_credits,tv_credits' },
-      DAY,
     );
     if (!data) return null;
     const { movie_credits, tv_credits, ...person } = data;

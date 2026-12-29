@@ -1,4 +1,4 @@
-# FlixTor: Full Website Audit (Phase 1)
+# Cinejoy: Full Website Audit (Phase 1)
 
 **Date:** 24 December 2026
 **Commit audited:** `acbafd1` on `main`

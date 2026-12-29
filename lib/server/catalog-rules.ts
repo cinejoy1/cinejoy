@@ -1,5 +1,4 @@
 import 'server-only';
-import { HOUR } from './tmdb';
 
 // The only TMDB lookups the browser may request, with the parameters each one
 // accepts. Anything else is refused, so this cannot be used as an open proxy.
@@ -21,8 +20,6 @@ export interface CatalogRule {
   pattern: RegExp;
   params: Record<string, Check>;
   required?: string[];
-  /** How long the CDN may reuse the answer, in seconds. */
-  ttl: number;
 }
 
 export const MOVIE_SORTS = [
@@ -34,16 +31,14 @@ export const CATALOG_RULES: CatalogRule[] = [
   {
     pattern: /^discover\/movie$/,
     params: { ...discover, sort_by: oneOf(...MOVIE_SORTS), primary_release_year: year },
-    ttl: HOUR,
   },
   {
     pattern: /^discover\/tv$/,
     params: { ...discover, sort_by: oneOf(...TV_SORTS), first_air_date_year: year },
-    ttl: HOUR,
   },
-  { pattern: /^trending\/(all|movie|tv)\/week$/, params: { page }, ttl: HOUR },
-  { pattern: /^search\/(movie|tv|person|multi)$/, params: search, required: ['query'], ttl: HOUR / 2 },
-  { pattern: /^(movie|tv)\/[1-9]\d{0,8}\/videos$/, params: {}, ttl: 6 * HOUR },
-  { pattern: /^(movie|tv)\/[1-9]\d{0,8}\/reviews$/, params: { page }, ttl: 6 * HOUR },
-  { pattern: /^tv\/[1-9]\d{0,8}\/season\/\d{1,3}$/, params: {}, ttl: 6 * HOUR },
+  { pattern: /^trending\/(all|movie|tv)\/week$/, params: { page } },
+  { pattern: /^search\/(movie|tv|person|multi)$/, params: search, required: ['query'] },
+  { pattern: /^(movie|tv)\/[1-9]\d{0,8}\/videos$/, params: {} },
+  { pattern: /^(movie|tv)\/[1-9]\d{0,8}\/reviews$/, params: { page } },
+  { pattern: /^tv\/[1-9]\d{0,8}\/season\/\d{1,3}$/, params: {} },
 ];

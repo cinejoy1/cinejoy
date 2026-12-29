@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Search, SearchX, X } from 'lucide-react';
@@ -17,6 +17,7 @@ import type { FeedItem } from '@/lib/browse';
 import { catalogGet } from '@/lib/catalog-api';
 import type { ContentHit } from '@/lib/content';
 import type { MediaType, Page } from '@/lib/tmdb-types';
+import type { FirstPages } from '@/lib/title-feed';
 import { useQuery } from '@/lib/use-query';
 
 const TABS = [
@@ -31,7 +32,7 @@ function HitList({ hits }: { hits: ContentHit[] }) {
     <ul className="grid gap-3 md:grid-cols-2">
       {hits.map((hit) => (
         <li key={hit.href}>
-          <Link href={hit.href} className="group flex h-full items-center gap-4 rounded-box border border-line bg-card p-3 pr-4 transition-colors hover:border-lime/60">
+          <Link href={hit.href} prefetch={false} className="group flex h-full items-center gap-4 rounded-box border border-line bg-card p-3 pr-4 transition-colors hover:border-lime/60">
             {/* eslint-disable-next-line @next/next/no-img-element -- small local pictures */}
             <img src={hit.image} alt="" loading="lazy" className="aspect-video w-28 shrink-0 rounded-ctl object-cover sm:w-36" />
             <span className="min-w-0">
@@ -122,11 +123,16 @@ function Everything({ query, hits, open }: { query: string; hits: ContentHit[]; 
   );
 }
 
-export default function SearchView({ query, hits }: { query: string; hits: ContentHit[] }) {
+interface Props {
+  query: string;
+  hits: ContentHit[];
+  /** Popular titles for the page without a search, loaded by the server. */
+  first?: FirstPages;
+}
+
+function View({ query, hits, first, tab }: Props & { tab: Tab }) {
   const router = useRouter();
-  const params = useQuery();
   const [text, setText] = useState(query);
-  const tab: Tab = TABS.find(({ id }) => id === params.get('tab'))?.id || 'all';
   const path = (value: string) => (value ? `/search/${encodeURIComponent(value)}` : '/search');
   const withTab = (value: string, next: Tab) => path(value) + (value && next !== 'all' ? `?tab=${next}` : '');
 
@@ -185,9 +191,29 @@ export default function SearchView({ query, hits }: { query: string; hits: Conte
       ) : (
         <div className="mt-10">
           <h2 className="display mb-5 text-xl md:text-2xl">Popular right now</h2>
-          <TitleBrowser scope={{ type: 'all' }} />
+          <TitleBrowser scope={{ type: 'all' }} first={first} />
         </div>
       )}
     </div>
+  );
+}
+
+function Interactive(props: Props) {
+  const params = useQuery();
+  const router = useRouter();
+  // The older address "/search?q=dune", which search engines may still use.
+  const asked = props.query ? '' : (params.get('q') || '').trim().slice(0, 100);
+  useEffect(() => {
+    if (asked) router.replace(`/search/${encodeURIComponent(asked)}`);
+  }, [asked, router]);
+  return <View {...props} tab={TABS.find(({ id }) => id === params.get('tab'))?.id || 'all'} />;
+}
+
+/** The chosen tab is in the address, which only the browser reads. So the page itself can be stored. */
+export default function SearchView(props: Props) {
+  return (
+    <Suspense fallback={<View {...props} tab="all" />}>
+      <Interactive {...props} />
+    </Suspense>
   );
 }

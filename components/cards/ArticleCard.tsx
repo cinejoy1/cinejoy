@@ -6,7 +6,7 @@ import { articleCategory, articleHref, isoDate, type Article } from '@/lib/conte
 export default function ArticleCard({ article, feature, heading: Heading = 'h3' }: { article: Article; feature?: boolean; heading?: 'h2' | 'h3' }) {
   return (
     <article className="h-full">
-      <Link href={articleHref(article)} className={`group grid h-full content-start gap-4 ${feature ? 'lg:grid-cols-[1.35fr_1fr] lg:items-center lg:gap-10' : ''}`}>
+      <Link href={articleHref(article)} prefetch={false} className={`group grid h-full content-start gap-4 ${feature ? 'lg:grid-cols-[1.35fr_1fr] lg:items-center lg:gap-10' : ''}`}>
         <div className="relative aspect-video overflow-hidden rounded-box bg-card ring-1 ring-white/8 transition-shadow group-hover:ring-2 group-hover:ring-lime">
           <Image src={article.coverImage} alt="" fill priority={feature} sizes={feature ? '(max-width: 768px) 100vw, 760px' : '(max-width: 768px) 100vw, 440px'} className="object-cover" />
         </div>

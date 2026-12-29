@@ -1,4 +1,4 @@
-# FlixTor Phase 2: Implementation Report
+# Cinejoy Phase 2: Implementation Report
 
 December 25, 2026. Everything here is local and uncommitted. **Nothing was deployed, and no DNS, Vercel or Cloudflare setting was changed.** Test evidence is in `PHASE_2_TEST_RESULTS.md`. Caching is in `PHASE_2_CLOUDFLARE_CACHING_PLAN.md`.
 

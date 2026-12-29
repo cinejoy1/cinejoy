@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import Image from 'next/image';
+import TmdbImage from '@/components/ui/TmdbImage';
 import Link from 'next/link';
 import { Button } from '@/components/ui/Button';
 import { chipClass } from '@/components/ui/Chip';
@@ -82,8 +82,8 @@ export default function Filmography({ entries, roles, start }: { entries: FilmEn
       <ul className="grid gap-x-8 md:grid-cols-2">
         {found.slice(0, limit).map((entry) => (
           <li key={entry.key} className="border-t border-line/70">
-            <Link href={titleHref({ id: entry.id, title: entry.title }, entry.type)} className="group flex items-center gap-4 py-3">
-              <Image src={tmdbImage(entry.poster, 'w92')} alt="" width={46} height={69} className="h-[4.3125rem] w-[2.875rem] shrink-0 rounded object-cover" />
+            <Link href={titleHref({ id: entry.id, title: entry.title }, entry.type)} prefetch={false} className="group flex items-center gap-4 py-3">
+              <TmdbImage src={tmdbImage(entry.poster, 'w92')} alt="" width={46} height={69} className="h-[4.3125rem] w-[2.875rem] shrink-0 rounded object-cover" />
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 font-semibold group-hover:text-lime">{entry.title}</span>
                 <span className="mt-0.5 line-clamp-1 text-sm text-soft">{[entry.type === 'tv' ? 'TV' : 'Movie', entry.parts.join(', ')].filter(Boolean).join(': ')}</span>

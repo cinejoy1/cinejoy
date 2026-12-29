@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import TmdbImage from '@/components/ui/TmdbImage';
 import Link from 'next/link';
 import FavoriteButton from '@/components/cards/FavoriteButton';
 import SaveButton from '@/components/cards/SaveButton';
@@ -29,14 +29,14 @@ export default function ListEntryRow({ entry: { note, title, basis }, position }
 
   return (
     <div className={`grid grid-cols-[6rem_1fr] gap-x-4 gap-y-4 sm:grid-cols-[8.5rem_1fr] sm:gap-x-6 ${basis ? 'rounded-box border border-lime/40 bg-card p-4 sm:p-5' : ''}`}>
-      <Link href={href} tabIndex={-1} aria-hidden className="relative aspect-[2/3] self-start overflow-hidden rounded-art bg-card ring-1 ring-white/8 transition-shadow hover:ring-2 hover:ring-lime sm:row-span-2">
-        {title.poster_path && <Image src={tmdbImage(title.poster_path, 'w342')} alt="" fill sizes="(max-width: 640px) 96px, 136px" className="object-cover" />}
+      <Link href={href} prefetch={false} tabIndex={-1} aria-hidden className="relative aspect-[2/3] self-start overflow-hidden rounded-art bg-card ring-1 ring-white/8 transition-shadow hover:ring-2 hover:ring-lime sm:row-span-2">
+        {title.poster_path && <TmdbImage src={tmdbImage(title.poster_path, 'w342')} alt="" fill sizes="(max-width: 640px) 96px, 136px" className="object-cover" />}
       </Link>
       <div className="min-w-0">
         {basis && <p className="mb-1 text-sm font-semibold text-lime">If you liked</p>}
         <h3 className="display text-xl md:text-2xl">
           {position !== undefined && <span className="text-lime tabular-nums">{position}. </span>}
-          <Link href={href} className="hover:text-lime">{title.title}</Link>
+          <Link href={href} prefetch={false} className="hover:text-lime">{title.title}</Link>
         </h3>
         <p className="facts mt-2 text-sm text-soft">
           <Rating value={title.vote_average} votes={title.vote_count} />

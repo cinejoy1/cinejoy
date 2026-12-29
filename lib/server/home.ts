@@ -14,8 +14,7 @@ export interface FeaturedMovie {
 }
 
 async function getFeatured(card: Movie): Promise<FeaturedMovie> {
-  // Without the extra details the slide still works, so a failure is not passed on.
-  const details = await getMovie(card.id).catch(() => null);
+  const details = await getMovie(card.id);
   return {
     movie: { ...card, overview: truncate(card.overview, 220) },
     genres: (details?.item.genres || []).slice(0, 3).map(({ name }) => name),
@@ -41,7 +40,7 @@ async function genreTiles(movies: Movie[]): Promise<{ genre: Genre; image: strin
   // Genres that are rare among popular movies, such as documentaries, get their own lookup.
   return Promise.all(tiles.map(async (tile) => {
     if (tile.image) return tile;
-    const found = await getTitles('movie', 'discover/movie', { with_genres: tile.genre.movie, sort_by: 'popularity.desc', include_adult: false, 'vote_count.gte': 500 }).catch(() => []);
+    const found = await getTitles('movie', 'discover/movie', { with_genres: tile.genre.movie, sort_by: 'popularity.desc', include_adult: false, 'vote_count.gte': 500 });
     const match = found.find(({ id, genre_ids }) => !used.has(id) && genre_ids?.[0] === Number(tile.genre.movie)) || found.find(({ id }) => !used.has(id));
     if (match) used.add(match.id);
     return { ...tile, image: match?.backdrop_path || null };

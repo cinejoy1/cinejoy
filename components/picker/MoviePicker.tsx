@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
+import TmdbImage from '@/components/ui/TmdbImage';
 import { ArrowLeft, ArrowRight, Check, RefreshCw, RotateCcw, SearchX } from 'lucide-react';
 import { pickTitles, type PickResult } from '@/app/actions';
 import SaveButton from '@/components/cards/SaveButton';
@@ -173,13 +173,13 @@ function Results({ answers, go }: { answers: Answers; go: (answers: Answers, ste
           <article className="relative isolate overflow-hidden rounded-box border border-line bg-card">
             {pick.title.backdrop_path && (
               <>
-                <Image key={pick.title.id} src={tmdbImage(pick.title.backdrop_path, 'w1280')} alt="" fill sizes="(max-width: 1360px) 100vw, 1280px" className="-z-20 object-cover opacity-45" />
+                <TmdbImage key={pick.title.id} src={tmdbImage(pick.title.backdrop_path, 'w1280')} alt="" fill sizes="(max-width: 1360px) 100vw, 1280px" className="-z-20 object-cover opacity-45" />
                 <div className="absolute inset-0 -z-10 bg-linear-to-t from-card via-card/80 to-card/30 md:bg-linear-to-r" />
               </>
             )}
             <div className="grid gap-x-10 gap-y-6 p-5 md:grid-cols-[17rem_1fr] md:p-9">
               <div className="relative aspect-[2/3] overflow-hidden rounded-art ring-1 ring-white/15 max-md:w-40">
-                <Image key={pick.title.id} src={tmdbImage(pick.title.poster_path, 'w500')} alt={`${pick.title.title} poster`} fill sizes="(max-width: 768px) 160px, 272px" className="object-cover" />
+                <TmdbImage key={pick.title.id} src={tmdbImage(pick.title.poster_path, 'w500')} alt={`${pick.title.title} poster`} fill sizes="(max-width: 768px) 160px, 272px" className="object-cover" />
               </div>
               <div className="self-center">
                 <p className="font-semibold text-lime">Your pick for tonight</p>

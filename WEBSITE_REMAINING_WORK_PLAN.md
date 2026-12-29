@@ -1,4 +1,4 @@
-# Cinejoy (formerly FlixTor): Remaining Work Plan
+# Cinejoy: Remaining Work Plan
 
 Updated December 25, 2026. Finding numbers such as C-1 refer to `WEBSITE_FULL_AUDIT.md`. **Phases 2, 2.5 and 3 are finished locally, except for the items below. Nothing is pushed or deployed. The Phase 4 audit is finished; its changes need the owner's approval.**
 

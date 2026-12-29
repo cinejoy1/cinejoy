@@ -3,7 +3,7 @@ import { articles, isoDate, lists } from '@/lib/content';
 import { GENRES } from '@/lib/genres';
 import { titleHref } from '@/lib/links';
 import { findKeyword } from '@/lib/server/keywords';
-import { getTitles, mapInBatches } from '@/lib/server/tmdb';
+import { DAY, getTitles, mapInBatches } from '@/lib/server/tmdb';
 import { SITE_URL } from '@/lib/site';
 import type { MediaType } from '@/lib/tmdb-types';
 
@@ -41,7 +41,7 @@ const TITLE_SOURCES: [MediaType, string][] = [
 // instead of publishing one without the movies.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const requests = TITLE_SOURCES.flatMap(([type, path]) => [1, 2, 3].map((page) => ({ type, path, page })));
-  const titles = (await mapInBatches(requests, ({ type, path, page }) => getTitles(type, path, { page }))).flat();
+  const titles = (await mapInBatches(requests, ({ type, path, page }) => getTitles(type, path, { page }, DAY))).flat();
   const keywords = await mapInBatches(KEYWORDS, async (slug) => ((await findKeyword(slug)) ? slug : null));
 
   const paths = new Set([

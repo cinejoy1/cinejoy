@@ -12,7 +12,7 @@ import { chipClass } from '@/components/ui/Chip';
 import CopyButton from '@/components/ui/CopyButton';
 import Rail, { RAIL_POSTER } from '@/components/ui/Rail';
 import SectionHeading from '@/components/ui/SectionHeading';
-import { articleCategory, articlesForTags, featuredArticles, findArticle, isoDate, listsForTags, type Article } from '@/lib/content';
+import { articleCategory, articles, articlesForTags, featuredArticles, findArticle, isoDate, listsForTags, type Article } from '@/lib/content';
 import { breadcrumbs, notFoundMetadata, pageMetadata } from '@/lib/metadata';
 import { getMovie, getTitles } from '@/lib/server/tmdb';
 import { LOGO_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site';
@@ -20,25 +20,21 @@ import type { Movie } from '@/lib/tmdb-types';
 
 type Props = { params: Promise<{ slug: string }> };
 
-export const revalidate = 86400;
+// All articles are built in advance. The related movies are renewed at most once a week.
+export const revalidate = 604800;
 export function generateStaticParams() {
-  return [];
+  return articles.map(({ slug }) => ({ slug }));
 }
 
 /** The film the article is about, then similar ones, then trending ones if too few are known. */
 async function getRelatedMovies(article: Article): Promise<Movie[]> {
   if (article.showRelatedMovies === false) return [];
-  try {
-    const main = article.related ? await getMovie(article.related) : null;
-    const related = main ? [main.item, ...main.related, ...main.similar] : [];
-    const extra = related.length < 8 ? await getTitles('movie', 'trending/movie/week') : [];
-    const known = new Set(related.map(({ id }) => id));
-    return [...related, ...extra.filter(({ id }) => !known.has(id))].filter((movie) => movie.poster_path).slice(0, 12);
-  } catch (error) {
-    // The article itself does not depend on TMDB, so it is still shown.
-    console.error(error instanceof Error ? error.message : error);
-    return [];
-  }
+  // A failure is not caught: Next.js then keeps the article as it was, with its movies.
+  const main = article.related ? await getMovie(article.related) : null;
+  const related = main ? [main.item, ...main.related, ...main.similar] : [];
+  const extra = related.length < 8 ? await getTitles('movie', 'trending/movie/week') : [];
+  const known = new Set(related.map(({ id }) => id));
+  return [...related, ...extra.filter(({ id }) => !known.has(id))].filter((movie) => movie.poster_path).slice(0, 12);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -96,7 +92,7 @@ export default async function BlogPostPage({ params }: Props) {
         <Breadcrumbs items={[{ label: 'Blog', href: '/blog' }, { label: article.title }]} />
         <div className="grid items-center gap-7 pt-2 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
           <div>
-            <p className="font-semibold"><Link href={`/blog?category=${article.category}`} className="text-lime hover:text-lime-hi">{articleCategory(article)}</Link></p>
+            <p className="font-semibold"><Link href={`/blog?category=${article.category}`} prefetch={false} className="text-lime hover:text-lime-hi">{articleCategory(article)}</Link></p>
             <h1 className="display mt-3 text-[1.875rem] md:text-[2.625rem]">{article.title}</h1>
             <p className="mt-4 text-lg text-white/80">{article.excerpt}</p>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line/70 pt-4">
@@ -129,7 +125,7 @@ export default async function BlogPostPage({ params }: Props) {
         <div className="min-w-0">
           <ArticleContent html={article.content} />
           <ul aria-label="Tags" className="mt-10 flex flex-wrap gap-2 border-t border-line/70 pt-6">
-            {article.keywords.map((tag) => <li key={tag}><Link href={`/blog?tag=${encodeURIComponent(tag)}`} className={chipClass()}>{tag}</Link></li>)}
+            {article.keywords.map((tag) => <li key={tag}><Link href={`/blog?tag=${encodeURIComponent(tag)}`} prefetch={false} className={chipClass()}>{tag}</Link></li>)}
           </ul>
         </div>
       </div>
