@@ -5,7 +5,9 @@ import SiteFooter from "@/components/layout/SiteFooter";
 import SiteHeader from "@/components/layout/SiteHeader";
 import StartWhenLoaded from "@/components/layout/StartWhenLoaded";
 import JsonLd from "@/components/JsonLd";
-import AdsterraPopunder from "@/components/AdsterraPopunder";
+import BannerProvider from "@/components/ads/BannerProvider";
+import Popunder from "@/components/ads/Popunder";
+import SocialBar from "@/components/ads/SocialBar";
 import Script from "next/script";
 import { Fragment } from "react";
 import { LOGO_IMAGE, SITE_NAME, SITE_URL, SOCIAL_IMAGE } from "@/lib/site";
@@ -128,11 +130,14 @@ export default function RootLayout({
           </a>
           <SiteHeader />
 
-          <main id="main-content" className="min-h-[70vh]">
-            {/* The named fragment is part of the fix explained in StartWhenLoaded. */}
-            <Fragment key="page">{children}</Fragment>
-          </main>
-          <AdsterraPopunder />
+          <BannerProvider>
+            <main id="main-content" className="min-h-[70vh]">
+              {/* The named fragment is part of the fix explained in StartWhenLoaded. */}
+              <Fragment key="page">{children}</Fragment>
+            </main>
+          </BannerProvider>
+          <Popunder />
+          <SocialBar />
           <SiteFooter />
         </body>
       </html>

@@ -177,7 +177,7 @@ function View({ query, hits, first, tab, leaving }: Props & { tab: Tab; leaving?
 
       {query ? (
         <>
-          <div role="group" aria-label="Kind of result" className="no-bar -mx-4 mt-5 mb-8 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:px-0">
+          <div role="group" aria-label="Kind of result" data-no-popunder className="no-bar -mx-4 mt-5 mb-8 flex gap-2 overflow-x-auto px-4 py-1 md:mx-0 md:px-0">
             {TABS.map(({ id, name }) => (
               <button key={id} type="button" aria-pressed={tab === id} onClick={() => open(id)} className={chipClass(tab === id)}>{name}</button>
             ))}

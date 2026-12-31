@@ -1,4 +1,4 @@
-import AdSlot from '@/components/ads/AdSlot';
+import AdBanner from '@/components/ads/AdBanner';
 import { slugText } from '@/lib/links';
 
 const VOID_TAGS = new Set(['area', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
@@ -73,7 +73,7 @@ export default function ArticleContent({ html }: { html: string }) {
       {parts.map((part, position) => (
         <div key={position}>
           <div dangerouslySetInnerHTML={{ __html: part }} />
-          {position < parts.length - 1 && <AdSlot className="my-10" />}
+          {position < parts.length - 1 && <AdBanner name={`text-${position + 1}`} className="my-10" />}
         </div>
       ))}
     </div>

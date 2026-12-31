@@ -1,4 +1,5 @@
 // components/AdsterraPopunder.tsx
+// NOT USED since December 31, 2026. components/ads/Popunder.tsx replaced it. Never load both.
 'use client';
 
 import { useEffect, useRef } from 'react';

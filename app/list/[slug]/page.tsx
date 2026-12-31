@@ -1,7 +1,8 @@
+import { Fragment } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import AdSlot from '@/components/ads/AdSlot';
+import AdBanner from '@/components/ads/AdBanner';
 import ArticleCard from '@/components/cards/ArticleCard';
 import CollectionCard from '@/components/cards/CollectionCard';
 import ArticleContent from '@/components/content/ArticleContent';
@@ -10,6 +11,7 @@ import JsonLd from '@/components/JsonLd';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import CopyButton from '@/components/ui/CopyButton';
 import SectionHeading from '@/components/ui/SectionHeading';
+import { hasBreakAfter } from '@/lib/ads';
 import { articlesForTags, countTitles, findList, listCategory, relatedLists } from '@/lib/content';
 import { titleHref } from '@/lib/links';
 import { breadcrumbs, notFoundMetadata, pageMetadata } from '@/lib/metadata';
@@ -102,7 +104,12 @@ export default async function ListPage({ params }: Props) {
           <section aria-labelledby="titles" className="mt-12">
             <SectionHeading id="titles" title={basis ? 'What to watch next' : 'The list'} />
             <ol className="divide-y divide-line/70 border-t border-line/70">
-              {ranked.map((entry, index) => <li key={`${entry.title.media_type}-${entry.title.id}`} className="py-7"><ListEntryRow entry={entry} position={index + 1} /></li>)}
+              {ranked.map((entry, index) => (
+                <Fragment key={`${entry.title.media_type}-${entry.title.id}`}>
+                  <li className="py-7"><ListEntryRow entry={entry} position={index + 1} /></li>
+                  {hasBreakAfter(index + 1, ranked.length) && <li className="py-7 has-[>[hidden]]:hidden"><AdBanner name={`list-${index + 1}`} /></li>}
+                </Fragment>
+              ))}
             </ol>
           </section>
 
@@ -110,7 +117,7 @@ export default async function ListPage({ params }: Props) {
         </div>
 
         <aside aria-label="More" className="space-y-10 max-lg:mt-12">
-          <AdSlot />
+          <AdBanner name="list-side" />
           {articles.length > 0 && (
             <section aria-labelledby="related-articles">
               <h2 id="related-articles" className="display mb-4 text-lg">Related articles</h2>

@@ -1,6 +1,6 @@
 import TmdbImage from '@/components/ui/TmdbImage';
 import { Play } from 'lucide-react';
-import AdSlot from '@/components/ads/AdSlot';
+import AdBanner from '@/components/ads/AdBanner';
 import ArticleCard from '@/components/cards/ArticleCard';
 import CollectionCard from '@/components/cards/CollectionCard';
 import PersonRail from '@/components/cards/PersonRail';
@@ -116,6 +116,11 @@ export default function TitlePage(props: Props) {
   // The main trailer has its own button at the top.
   const clips = videos.filter(({ key }) => key !== trailerKey).slice(0, 6);
 
+  const moreRails = [
+    { id: 'recommended', title: 'You may also like', entries: related },
+    { id: 'similar', title: type === 'tv' ? 'Similar shows' : 'Similar movies', entries: similar },
+  ].filter(({ entries }) => entries.length > 0);
+
   const poster = item.poster_path && (
     <PictureButton name={name} poster={item.poster_path} scenes={scenes} label={`Enlarge the poster of ${name}`} className="w-full overflow-hidden rounded-art ring-1 ring-white/15">
       <TmdbImage src={tmdbImage(item.poster_path, 'w500')} alt={`${name} poster`} width={500} height={750} priority sizes="(max-width: 768px) 112px, 288px" className="aspect-[2/3] w-full object-cover" />
@@ -170,6 +175,8 @@ export default function TitlePage(props: Props) {
         </div>
       </header>
 
+      <AdBanner name="title-top" count={2} className="wrap pt-2 pb-10 md:pb-12" />
+
       <div className="wrap grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-12 md:space-y-14">
           {cast.length > 0 && (
@@ -192,7 +199,7 @@ export default function TitlePage(props: Props) {
               <div className="space-y-5">
                 {scenes.length > 0 && <PictureRail name={name} poster={item.poster_path} scenes={scenes} />}
                 {clips.length > 0 && (
-                  <ul aria-label="Videos" className="grid gap-2.5 sm:grid-cols-2">
+                  <ul aria-label="Videos" className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     {clips.map((clip) => (
                       <li key={clip.id}>
                         <TrailerButton videoKey={clip.key} title={name} label={clip.name} className="group flex w-full items-center gap-3.5 rounded-ctl border border-line bg-card p-3 text-left transition-colors hover:border-lime/60">
@@ -252,7 +259,8 @@ export default function TitlePage(props: Props) {
               </ul>
             </section>
           )}
-          <AdSlot />
+          {/* Phones and tablets get the one before the similar titles, which follows directly. */}
+          <AdBanner name="title-side" className={moreRails.length > 0 ? 'max-lg:hidden' : undefined} />
         </aside>
       </div>
 
@@ -266,10 +274,8 @@ export default function TitlePage(props: Props) {
             </div>
           </section>
         )}
-        {[
-          { id: 'recommended', title: 'You may also like', entries: related },
-          { id: 'similar', title: type === 'tv' ? 'Similar shows' : 'Similar movies', entries: similar },
-        ].filter(({ entries }) => entries.length > 0).map(({ id, title, entries }) => (
+        {moreRails.length > 0 && <AdBanner name="title-similar" count={2} className="section" />}
+        {moreRails.map(({ id, title, entries }) => (
           <section key={id} aria-labelledby={id} className="section">
             <SectionHeading id={id} title={title} />
             <TitleRail label={title} titles={railTitles(entries)} type={type} />

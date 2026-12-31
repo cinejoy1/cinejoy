@@ -1,4 +1,4 @@
-import AdSlot from '@/components/ads/AdSlot';
+import AdBanner from '@/components/ads/AdBanner';
 import ArticleCard from '@/components/cards/ArticleCard';
 import CollectionCard from '@/components/cards/CollectionCard';
 import TitleRail from '@/components/cards/TitleRail';
@@ -49,6 +49,8 @@ export default async function HomePage() {
         <TitleRail label="Trending movies" titles={trending} type="movie" />
       </section>
 
+      <AdBanner name="home-row-2" count={2} className="wrap section pt-0" />
+
       <section aria-labelledby="popular-movies" className="wrap section pt-0">
         <SectionHeading id="popular-movies" title="Popular movies" more={{ href: '/movies', label: 'All movies' }} />
         <TitleRail label="Popular movies" titles={popularMovies} type="movie" />
@@ -65,6 +67,8 @@ export default async function HomePage() {
         <SectionHeading id="tv" title="Popular TV shows" more={{ href: '/tv', label: 'All TV shows' }} />
         <TitleRail label="Popular TV shows" titles={popularTV} type="tv" />
       </section>
+
+      <AdBanner name="home-row-5" count={2} className="wrap section pt-0" />
 
       <section aria-labelledby="new-tv" className="wrap section pt-0">
         <SectionHeading id="new-tv" title="New TV shows" more={{ href: '/tv?sort=newest', label: 'All new TV shows' }} />
@@ -105,7 +109,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <AdSlot />
+      <AdBanner name="home-end" />
       <Faq />
     </>
   );

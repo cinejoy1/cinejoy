@@ -42,7 +42,7 @@ export default function FilterBar({ scope, filters, onChange, searchable }: Prop
   const hasTypes = scope.type === 'all' && (!scope.genre || (scope.genre.movie && scope.genre.tv));
 
   return (
-    <div className="mb-6 md:mb-8">
+    <div data-no-popunder className="mb-6 md:mb-8">
       <div className="flex flex-wrap gap-2.5">
         {hasTypes && (
           <div role="group" aria-label="Type" className="flex rounded-ctl border border-line bg-card p-1 max-sm:w-full">

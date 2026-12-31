@@ -1,13 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
 import { SearchX } from 'lucide-react';
 import LoadError from '@/components/LoadError';
+import AdBanner from '@/components/ads/AdBanner';
 import PersonCard from '@/components/cards/PersonCard';
 import TitleCard from '@/components/cards/TitleCard';
 import { Button } from '@/components/ui/Button';
 import EmptyState from '@/components/ui/EmptyState';
 import { CardGridSkeleton } from '@/components/ui/Skeleton';
+import { hasBreakAfter } from '@/lib/ads';
 import { filtersAfterLoading, matchesFilters, sortValue, type BrowseScope, type FeedSource, type Filters } from '@/lib/browse';
 import type { FirstPages } from '@/lib/title-feed';
 import { useTitleFeed } from '@/lib/use-title-feed';
@@ -65,13 +67,19 @@ export default function TitleResults({ scope, filters, sources, first, onReset }
       </p>
 
       {items.length > 0 && (
-        <ul className="poster-grid">
+        // "dense": the next cards fill the row above a banner, so it leaves no gap.
+        <ul className="poster-grid grid-flow-dense">
           {items.map((item, index) => (
-            <li key={`${item.media_type}-${item.id}`}>
-              {item.media_type === 'person'
-                ? <PersonCard person={item} detail={item.known_for_department} sizes="(max-width: 640px) 45vw, 200px" />
-                : <TitleCard item={item} type={item.media_type} showType={mixed} priority={index < 4} />}
-            </li>
+            <Fragment key={`${item.media_type}-${item.id}`}>
+              <li>
+                {item.media_type === 'person'
+                  ? <PersonCard person={item} detail={item.known_for_department} sizes="(max-width: 640px) 45vw, 200px" />
+                  : <TitleCard item={item} type={item.media_type} showType={mixed} priority={index < 4} />}
+              </li>
+              {hasBreakAfter(index + 1, items.length) && (
+                <li className="col-span-full py-2 has-[>[hidden]]:hidden"><AdBanner name={`grid-${index + 1}`} count={2} /></li>
+              )}
+            </Fragment>
           ))}
         </ul>
       )}

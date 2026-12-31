@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { isQuietPage } from '@/lib/ads';
 import Logo from '@/components/brand/Logo';
 import { INFO_NAV, MAIN_NAV, type NavLink } from '@/lib/nav';
 import { featuredLists, listHref } from '@/lib/content';
@@ -9,9 +10,11 @@ function Column({ title, links }: { title: string; links: NavLink[] }) {
     <nav aria-label={title}>
       <h2 className="text-sm font-semibold text-white">{title}</h2>
       <ul className="mt-3">
-        {links.map(({ name, href }) => (
-          <li key={href}><Link href={href} prefetch={false} className="inline-block py-1.5 text-[0.9375rem] text-soft transition-colors hover:text-lime">{name}</Link></li>
-        ))}
+        {links.map(({ name, href }) => {
+          const className = 'inline-block py-1.5 text-[0.9375rem] text-soft transition-colors hover:text-lime';
+          // A page load takes the Social Bar off these pages.
+          return <li key={href}>{isQuietPage(href) ? <a href={href} className={className}>{name}</a> : <Link href={href} prefetch={false} className={className}>{name}</Link>}</li>;
+        })}
       </ul>
     </nav>
   );

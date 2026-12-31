@@ -1,24 +1,27 @@
 // components/AdsterraAd.tsx
 "use client";
 
+import { ADS } from "@/lib/ads";
+
 interface AdsterraAdProps {
   adKey?: string;
   width?: number;
   height?: number;
   className?: string;
+  ref?: React.Ref<HTMLIFrameElement>;
 }
 
-const NEW_BANNER_KEY = "4a67f2e13f5592cdc98ba906968b5b26";
-
+/** The Adsterra banner code in a frame of its own, so several on one page do not disturb each other. */
 export function AdsterraAd({
-  adKey = NEW_BANNER_KEY,
+  adKey = ADS.banner.key,
   width = 300,
   height = 250,
   className = "",
+  ref,
 }: AdsterraAdProps) {
   const scriptSrc =
-    adKey === NEW_BANNER_KEY
-      ? `https://bancadeltempoidea.org/22/${adKey}`
+    adKey === ADS.banner.key
+      ? ADS.banner.src
       : `https://dessertaskingfund.com/${adKey}/invoke.js`;
 
   const adHtml = `
@@ -49,34 +52,20 @@ export function AdsterraAd({
             'params' : {}
           };
         </script>
-        <script data-cfasync="false" src="${scriptSrc}"></script>
+        <script data-cfasync="false" src="${scriptSrc}" onerror="document.documentElement.dataset.failed = ''"></script>
       </body>
     </html>
   `;
 
   return (
-    <div
+    <iframe
+      ref={ref}
+      title="Advertisement"
+      srcDoc={adHtml}
+      width={width}
+      height={height}
       className={className}
-      style={{
-        width,
-        height,
-        maxWidth: "100%",
-        overflow: "hidden",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "var(--color-card)", // reserved space (prevents CLS)
-        borderRadius: 8,
-      }}
-    >
-      <iframe
-        title="Advertisement"
-        srcDoc={adHtml}
-        width={width}
-        height={height}
-        loading="lazy"
-        style={{ border: 0, overflow: "hidden" }}
-      />
-    </div>
+      style={{ border: 0, overflow: "hidden" }}
+    />
   );
 }

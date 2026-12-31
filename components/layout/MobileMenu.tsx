@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { isQuietPage } from '@/lib/ads';
 import Modal from '@/components/ui/Modal';
 import { INFO_NAV, isActive, MAIN_NAV } from '@/lib/nav';
 
@@ -19,9 +20,11 @@ export default function MobileMenu({ pathname, onClose }: { pathname: string; on
             ))}
           </ul>
           <ul className="mt-5 grid grid-cols-2 gap-x-4">
-            {INFO_NAV.map((link) => (
-              <li key={link.href}><Link href={link.href} prefetch={false} onClick={onClose} className="flex min-h-11 items-center text-soft">{link.name}</Link></li>
-            ))}
+            {INFO_NAV.map(({ name, href }) => {
+              const className = 'flex min-h-11 items-center text-soft';
+              // A page load takes the Social Bar off these pages.
+              return <li key={href}>{isQuietPage(href) ? <a href={href} className={className}>{name}</a> : <Link href={href} prefetch={false} onClick={onClose} className={className}>{name}</Link>}</li>;
+            })}
           </ul>
         </nav>
       </div>
