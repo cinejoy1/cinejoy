@@ -19,6 +19,12 @@ export const ADS = {
     key: '4a67f2e13f5592cdc98ba906968b5b26',
     src: 'https://bancadeltempoidea.org/22/4a67f2e13f5592cdc98ba906968b5b26',
   },
+  /** The native banner: one on a page, across the full width. */
+  native: {
+    on: true,
+    container: 'container-962abe6f4d84362d7ac2b1da0c309c7a',
+    src: 'https://bancadeltempoidea.org/21/962abe6f4d84362d7ac2b1da0c309c7a',
+  },
 };
 
 /** Legal and contact pages have no popunder and no social bar. */
@@ -29,6 +35,6 @@ export const isQuietPage = (pathname: string | null) => QUIET_PAGES.includes(pat
 const CARDS_PER_BREAK = 18;
 const MAX_BREAKS = 2;
 
-/** Is there a banner after this many cards? Never after the last card. */
-export const hasBreakAfter = (cards: number, total: number) =>
-  ADS.banner.on && cards < total && cards % CARDS_PER_BREAK === 0 && cards / CARDS_PER_BREAK <= MAX_BREAKS;
+/** Is there a banner after this many cards? Only if at least "rest" more cards follow it. */
+export const hasBreakAfter = (cards: number, total: number, rest = 1) =>
+  ADS.banner.on && total - cards >= rest && cards % CARDS_PER_BREAK === 0 && cards / CARDS_PER_BREAK <= MAX_BREAKS;

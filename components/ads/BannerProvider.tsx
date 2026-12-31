@@ -50,8 +50,8 @@ const onWidth = (changed: () => void) => {
   return () => query.removeEventListener('change', changed);
 };
 
-/** One card with one banner. It has its full size from the start, so nothing moves when the ad arrives. */
-function Unit({ load, result, onResult, className }: { load: boolean; result: Result; onResult: (result: Result) => void; className?: string }) {
+/** Watches an ad's frame and reports once whether an ad has come. */
+function useAdFrame(load: boolean, onResult: (result: Result) => void) {
   const frame = useRef<HTMLIFrameElement>(null);
   const report = useRef(onResult);
   useEffect(() => { report.current = onResult; });
@@ -74,6 +74,19 @@ function Unit({ load, result, onResult, className }: { load: boolean; result: Re
     return () => clearInterval(timer);
   }, [load]);
 
+  return frame;
+}
+
+interface UnitProps {
+  load: boolean;
+  result: Result;
+  onResult: (result: Result) => void;
+  className?: string;
+}
+
+/** One card with one banner. It has its full size from the start, so nothing moves when the ad arrives. */
+function Unit({ load, result, onResult, className }: UnitProps) {
+  const frame = useAdFrame(load, onResult);
   return (
     // On the narrowest phones the side padding goes, so the banner keeps its real 300 pixels.
     <div className={cn('w-80 shrink-0 rounded-box border border-line bg-card p-[9px] transition-opacity duration-300 max-[359px]:w-[302px] max-[359px]:px-0', result === 'empty' && 'opacity-0', className)}>
@@ -87,18 +100,16 @@ function Unit({ load, result, onResult, className }: { load: boolean; result: Re
 }
 
 /**
- * Loads its ad shortly before it comes into view. When there is no ad, it fades out and gives its
- * space back as soon as it is outside the screen.
+ * A place for one or two ads. They load shortly before it comes into view. When there is no ad, the
+ * place is given back as soon as it is outside the screen. "used" is the number of ads shown now.
  */
-function Banner({ name, count = 1, className }: BannerProps) {
+function useSlot(name: string, used: number, ahead = 400) {
   const slot = useRef<HTMLElement>(null);
-  const wide = useSyncExternalStore(onWidth, () => window.matchMedia(WIDE).matches, () => false);
   const [near, setNear] = useState(false);
   const [results, setResults] = useState<Result[]>(['waiting', 'waiting']);
   /** The results that the layout already follows. */
   const [settled, setSettled] = useState<Result[]>(['waiting', 'waiting']);
 
-  const used = wide ? count : 1;
   const gone = settled.slice(0, used).every((result) => result === 'empty');
   const pending = results.slice(0, used).some((result, index) => result === 'empty' && settled[index] !== 'empty');
 
@@ -123,10 +134,10 @@ function Banner({ name, count = 1, className }: BannerProps) {
     if (near || gone || !slot.current) return;
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) setNear(true);
-    }, { rootMargin: '400px 0px' });
+    }, { rootMargin: `${ahead}px 0px` });
     observer.observe(slot.current);
     return () => observer.disconnect();
-  }, [near, gone]);
+  }, [near, gone, ahead]);
 
   useEffect(() => {
     if (!pending || !slot.current) return;
@@ -150,6 +161,18 @@ function Banner({ name, count = 1, className }: BannerProps) {
     return () => observer.disconnect();
   }, [pending, results, used, name]);
 
+  const report = (index: number) => (result: Result) => {
+    if (result === 'shown' && storedNames().includes(name)) storeVisit(storedNames().filter((entry) => entry !== name), window.scrollY);
+    setResults((all) => all.map((old, place) => (place === index ? result : old)));
+  };
+  return { slot, near, results, settled, gone, report };
+}
+
+function Banner({ name, count = 1, className }: BannerProps) {
+  const wide = useSyncExternalStore(onWidth, () => window.matchMedia(WIDE).matches, () => false);
+  const used = wide ? count : 1;
+  const { slot, near, results, settled, gone, report } = useSlot(name, used);
+
   if (!ADS.banner.on) return null;
   return (
     <aside ref={slot} aria-label="Advertisement" data-no-popunder hidden={gone} className={cn('flex justify-center gap-5 contain-inline-size', className)}>
@@ -158,10 +181,7 @@ function Banner({ name, count = 1, className }: BannerProps) {
           key={index}
           load={near && index < used}
           result={results[index]}
-          onResult={(result) => {
-            if (result === 'shown' && storedNames().includes(name)) storeVisit(storedNames().filter((entry) => entry !== name), window.scrollY);
-            setResults((all) => all.map((old, place) => (place === index ? result : old)));
-          }}
+          onResult={report(index)}
           className={cn(index > 0 && 'max-lg:hidden', settled[index] === 'empty' && 'hidden')}
         />
       ))}
@@ -169,7 +189,52 @@ function Banner({ name, count = 1, className }: BannerProps) {
   );
 }
 
-/** Gives every AdBanner inside it the code above. */
+// The native ad has a page of its own inside a frame. Its script then runs exactly once for each page
+// a visitor opens, also when Next.js changes the page without loading it, and its styles stay inside.
+// The container comes before the script, and the frame always gets the height of the ad.
+const NATIVE_PAGE = `<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_blank">
+    <style>
+      html { color-scheme: dark; }
+      body { margin: 0; overflow: hidden; display: flow-root; color: #fff; font-family: system-ui, sans-serif; }
+      * { box-sizing: border-box; max-width: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="${ADS.native.container}"></div>
+    <script>
+      new ResizeObserver(function () {
+        frameElement.style.height = Math.ceil(document.body.getBoundingClientRect().height) + 'px';
+      }).observe(document.body);
+    </script>
+    <script async fetchpriority="high" data-cfasync="false" src="${ADS.native.src}" onerror="document.documentElement.dataset.failed = ''"></script>
+  </body>
+</html>`;
+
+function Native({ className }: { className?: string }) {
+  // Its height is only known when it has arrived, so it starts earlier than the banners.
+  const { slot, near, results: [result], gone, report } = useSlot('native', 1, 800);
+  const frame = useAdFrame(near, report(0));
+
+  if (!ADS.native.on) return null;
+  return (
+    <aside ref={slot} aria-label="Advertisement" data-no-popunder hidden={gone} className={className}>
+      <div className={cn('rounded-box border border-line bg-card p-3 transition-opacity duration-300 md:p-4', result === 'empty' && 'opacity-0')}>
+        <p className="mb-2 text-xs text-mute">Advertisement</p>
+        <div className="relative min-h-[250px]">
+          {result !== 'shown' && <div aria-hidden className={cn('absolute inset-0 rounded-ctl bg-raised', near && result === 'waiting' && 'animate-shimmer')} />}
+          {near && result !== 'empty' && <iframe ref={frame} title="Advertisement" srcDoc={NATIVE_PAGE} className="relative block h-0 w-full border-0" />}
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+const BANNERS = { Banner, Native };
+
+/** Gives every AdBanner and NativeBanner inside it the code above. */
 export default function BannerProvider({ children }: { children: React.ReactNode }) {
-  return <BannerContext value={Banner}>{children}</BannerContext>;
+  return <BannerContext value={BANNERS}>{children}</BannerContext>;
 }

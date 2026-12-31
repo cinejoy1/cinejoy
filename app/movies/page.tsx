@@ -1,4 +1,5 @@
 import TitleBrowser from '@/components/browse/TitleBrowser';
+import NativeBanner from '@/components/ads/NativeBanner';
 import PageHeader from '@/components/ui/PageHeader';
 import type { BrowseScope } from '@/lib/browse';
 import { pageMetadata } from '@/lib/metadata';
@@ -19,6 +20,7 @@ export default async function MoviesPage() {
     <div className="wrap">
       <PageHeader title="Movies" text="Start with what is popular, or narrow it down by genre, year, rating and language." crumbs={[{ label: 'Movies' }]} />
       <TitleBrowser scope={SCOPE} first={await getFirstPages(SCOPE)} searchable />
+      <NativeBanner className="mt-10" />
     </div>
   );
 }

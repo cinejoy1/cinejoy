@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Search, SearchX, X } from 'lucide-react';
+import NativeBanner from '@/components/ads/NativeBanner';
 import TitleBrowser from '@/components/browse/TitleBrowser';
 import PersonCard from '@/components/cards/PersonCard';
 import TitleCard from '@/components/cards/TitleCard';
@@ -195,6 +196,7 @@ function View({ query, hits, first, tab, leaving }: Props & { tab: Tab; leaving?
           {leaving ? <CardGridSkeleton /> : <TitleBrowser scope={{ type: 'all' }} first={first} />}
         </div>
       )}
+      <NativeBanner className="mt-10" />
     </div>
   );
 }

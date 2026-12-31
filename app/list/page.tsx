@@ -1,4 +1,5 @@
 import CollectionCard from '@/components/cards/CollectionCard';
+import NativeBanner from '@/components/ads/NativeBanner';
 import JsonLd from '@/components/JsonLd';
 import PageHeader from '@/components/ui/PageHeader';
 import SectionHeading from '@/components/ui/SectionHeading';
@@ -40,6 +41,7 @@ export default function ListsPage() {
           </section>
         ))}
       </div>
+      <NativeBanner className="mt-12 md:mt-16" />
     </div>
   );
 }

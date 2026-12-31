@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import NativeBanner from '@/components/ads/NativeBanner';
 import ArticleCard from '@/components/cards/ArticleCard';
 import CollectionCard from '@/components/cards/CollectionCard';
 import TitleRail from '@/components/cards/TitleRail';
@@ -124,6 +125,7 @@ export default async function BlogPostPage({ params }: Props) {
         ) : <div className="max-lg:hidden" />}
         <div className="min-w-0">
           <ArticleContent html={article.content} />
+          <NativeBanner className="mt-10" />
           <ul aria-label="Tags" className="mt-10 flex flex-wrap gap-2 border-t border-line/70 pt-6">
             {article.keywords.map((tag) => <li key={tag}><Link href={`/blog?tag=${encodeURIComponent(tag)}`} prefetch={false} className={chipClass()}>{tag}</Link></li>)}
           </ul>

@@ -1,6 +1,7 @@
 import TmdbImage from '@/components/ui/TmdbImage';
 import { Play } from 'lucide-react';
 import AdBanner from '@/components/ads/AdBanner';
+import NativeBanner from '@/components/ads/NativeBanner';
 import ArticleCard from '@/components/cards/ArticleCard';
 import CollectionCard from '@/components/cards/CollectionCard';
 import PersonRail from '@/components/cards/PersonRail';
@@ -281,6 +282,8 @@ export default function TitlePage(props: Props) {
             <TitleRail label={title} titles={railTitles(entries)} type={type} />
           </section>
         ))}
+        {/* Without similar titles it would follow the banner in the side column. */}
+        {moreRails.length > 0 && <NativeBanner className="section" />}
       </div>
     </article>
   );

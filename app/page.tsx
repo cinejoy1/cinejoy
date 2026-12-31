@@ -1,4 +1,5 @@
 import AdBanner from '@/components/ads/AdBanner';
+import NativeBanner from '@/components/ads/NativeBanner';
 import ArticleCard from '@/components/cards/ArticleCard';
 import CollectionCard from '@/components/cards/CollectionCard';
 import TitleRail from '@/components/cards/TitleRail';
@@ -55,6 +56,8 @@ export default async function HomePage() {
         <SectionHeading id="popular-movies" title="Popular movies" more={{ href: '/movies', label: 'All movies' }} />
         <TitleRail label="Popular movies" titles={popularMovies} type="movie" />
       </section>
+
+      <NativeBanner className="wrap section pt-0" />
 
       <PickerPromo posters={promo} />
 

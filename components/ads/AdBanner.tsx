@@ -10,13 +10,17 @@ export interface BannerProps {
   className?: string;
 }
 
-export const BannerContext = createContext<React.ComponentType<BannerProps> | null>(null);
+interface Banners {
+  Banner: React.ComponentType<BannerProps>;
+  Native: React.ComponentType<{ className?: string }>;
+}
+export const BannerContext = createContext<Banners | null>(null);
 
 /**
  * The only 300x250 ad on the site. The code behind it is in BannerProvider, which is part of the
  * layout. So pages with a banner do not have to load another file.
  */
 export default function AdBanner(props: BannerProps) {
-  const Banner = useContext(BannerContext);
+  const Banner = useContext(BannerContext)?.Banner;
   return Banner && <Banner {...props} />;
 }

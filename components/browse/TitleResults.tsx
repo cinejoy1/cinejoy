@@ -16,6 +16,8 @@ import { useTitleFeed } from '@/lib/use-title-feed';
 
 /** Pages loaded by scrolling before a "Load more" button appears, so the footer stays reachable. */
 const AUTO_PAGES = 4;
+/** The most cards in one row. So a row always follows the last banner, before the native ad below the grid. */
+const FULL_ROW = 6;
 
 interface Props {
   scope: BrowseScope;
@@ -76,7 +78,7 @@ export default function TitleResults({ scope, filters, sources, first, onReset }
                   ? <PersonCard person={item} detail={item.known_for_department} sizes="(max-width: 640px) 45vw, 200px" />
                   : <TitleCard item={item} type={item.media_type} showType={mixed} priority={index < 4} />}
               </li>
-              {hasBreakAfter(index + 1, items.length) && (
+              {hasBreakAfter(index + 1, items.length, hasMore ? 1 : FULL_ROW) && (
                 <li className="col-span-full py-2 has-[>[hidden]]:hidden"><AdBanner name={`grid-${index + 1}`} count={2} /></li>
               )}
             </Fragment>

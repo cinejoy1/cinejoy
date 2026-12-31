@@ -22,7 +22,7 @@ Updated December 25, 2026, after the Phase 4 audit. **The live site still runs t
 | Design | Tokens in `app/globals.css`, components in `components/`; see `PHASE_3_DESIGN_SYSTEM.md` |
 | Database, CMS, accounts | None |
 | Watchlist, favorites, history | Saved in the visitor's browser only |
-| Advertising | Adsterra 300 × 250 banners, a Social Bar and a popunder (direct link, at most once every 2 minutes). All settings and on/off switches: `lib/ads.ts`. Code: `components/ads/`. The older `components/AdsterraPopunder.tsx` is no longer used |
+| Advertising | Adsterra 300 × 250 banners, one native banner per page, a Social Bar and a popunder (direct link, at most once every 2 minutes). All settings and on/off switches: `lib/ads.ts`. Code: `components/ads/`. The older `components/AdsterraPopunder.tsx` is no longer used |
 | Analytics | Google Tag Manager with GA4. The code prepares one page view per page; whether your GA4 account receives them is not verified |
 | Automated tests and CI | Commands for types, lint, content and lists; no CI or stored browser tests |
 | Sitemap | 514 addresses; it changes daily with popular titles |

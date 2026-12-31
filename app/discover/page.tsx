@@ -1,4 +1,5 @@
 import TitleBrowser from '@/components/browse/TitleBrowser';
+import NativeBanner from '@/components/ads/NativeBanner';
 import GenreTiles from '@/components/home/GenreTiles';
 import { ChipLink } from '@/components/ui/Chip';
 import PageHeader from '@/components/ui/PageHeader';
@@ -52,6 +53,8 @@ export default async function DiscoverPage() {
         <SectionHeading id="everything" title="Movies and TV shows" />
         <TitleBrowser scope={SCOPE} first={first} />
       </section>
+
+      <NativeBanner className="mt-10" />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
+import NativeBanner from '@/components/ads/NativeBanner';
 import TitleBrowser from '@/components/browse/TitleBrowser';
 import PageHeader from '@/components/ui/PageHeader';
 import type { BrowseScope } from '@/lib/browse';
@@ -42,6 +43,7 @@ export default async function GenrePage({ params }: Props) {
         crumbs={[{ label: 'Discover', href: '/discover' }, { label: genre.name }]}
       />
       <TitleBrowser key={genre.slug} scope={scope} first={await getFirstPages(scope)} />
+      <NativeBanner className="mt-10" />
     </div>
   );
 }

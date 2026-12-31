@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import AdBanner from '@/components/ads/AdBanner';
+import NativeBanner from '@/components/ads/NativeBanner';
 import ArticleCard from '@/components/cards/ArticleCard';
 import CollectionCard from '@/components/cards/CollectionCard';
 import ArticleContent from '@/components/content/ArticleContent';
@@ -135,6 +136,7 @@ export default async function ListPage({ params }: Props) {
           {relatedLists(list).map((entry) => <CollectionCard key={entry.slug} list={entry} />)}
         </div>
       </section>
+      <NativeBanner className="wrap" />
     </article>
   );
 }
